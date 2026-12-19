@@ -1,56 +1,59 @@
-export const data = {
-  entity: "UNBRØL",
-  type: "Digital Infrastructure",
-  location: "Brussels, BE",
-  
-  metadata: {
-    status: "SYSTEM OPERATIONAL",
-    context: "// est. 2007 – reboot 2026",
-    established: 2007,
-    reboot: 2026,
+export const email = "hello@unbrol.com";
+export const tagline = "Your site, minus the brol.";
+export const description =
+  "We remove code that slows your site down, make your services easier to find and automate the chores that eat up your morning.";
+
+export const services = [
+  {
+    name: "Unclutter",
+    area: "Web development",
+    question: "Why is our site so slow?",
+    example: "Someone wants a quote. The chat bubble loads first. The form comes last.",
+    response:
+      "We find out what’s making people wait. We cut what nobody uses and make sure the form works while the rest of the page loads.",
+    action: "Show us the slow page",
   },
-  identity: {
-    name: "UNBRØL",
-    headline: "WE UNBRØL THE WEB.",
-    manifesto: "No Fluff. Radically Human. Machine Readable.",
-    definitions: [
-      {
-        term: "brol",
-        type: "noun. Belgian slang",
-        definition: "Clutter, mess, or total nonsense.",
-      },
-      {
-        term: "un•brol",
-        type: "verb.",
-        definition: "To ruthlessly delete the above.",
-      },
-    ],
+  {
+    name: "Unveil",
+    area: "Search & AI",
+    question: "Why can’t people find our services?",
+    example: "Do you deliver to Ixelles? The answer is on page 8 of a PDF.",
+    response:
+      "We put that answer on the page where people place an order. We give search engines and AI tools the same information in a format they can read.",
+    action: "Tell us what’s missing",
   },
-  services: [
-    {
-      id: "unclutter",
-      title: "UNCLUTTER",
-      domain: "Development",
-      description: "Code is an asset, not a liability.",
-      stack: ["Front-end", "Back-end", "Web Apps"],
-    },
-    {
-      id: "unveil",
-      title: "UNVEIL",
-      domain: "Marketing",
-      description: "Turning noise into qualified traffic.",
-      stack: ["SEO", "SEA", "GEO"],
-    },
-    {
-      id: "unleash",
-      title: "UNLEASH",
-      domain: "Facilitation",
-      description: "We handle the heaviness.",
-      stack: ["DevOps", "Maintenance", "Monitoring"],
-    },
-  ],
-  contact: {
-    email: "hello@unbrol.com",
-    address: "Brussels, Belgium",
+  {
+    name: "Unleash",
+    area: "Automation",
+    question: "Why are we entering everything twice?",
+    example: "Every morning, someone copies yesterday’s enquiries into the customer database.",
+    response:
+      "We connect your form to the database. Each request lands in the right place with a draft reply for your team to check.",
+    action: "Describe the task",
   },
+];
+
+export const organization = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "UNBROL",
+  alternateName: "UNBRØL",
+  url: "https://unbrol.com/",
+  foundingDate: "2007",
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Brussels",
+    addressCountry: "BE",
+  },
+  email,
+  description,
+  makesOffer: services.map(({ name, area, example, response }) => ({
+    "@type": "Offer",
+    itemOffered: {
+      "@type": "Service",
+      name,
+      serviceType: area,
+      description: `${example} ${response}`,
+    },
+  })),
 };
