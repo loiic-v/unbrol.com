@@ -4,28 +4,24 @@ import Navigation from "../components/Navigation.astro";
 import Hero from "../components/Hero.astro";
 import Services from "../components/Services.astro";
 import Footer from "../components/Footer.astro";
-import MachineLayer from "../components/MachineLayer.astro";
 import { description } from "../data/content";
 ---
 
 <Layout>
   <Navigation />
   <main id="content">
-    <div class="human">
-      <Hero />
-      <section id="studio" aria-labelledby="origin">
-        <h2 id="origin">What’s brol?</h2>
-        <div>
-          <p>
-            In Brussels, <em>brol</em> is the stuff you keep in a drawer just in case. Websites have
-            drawers too.
-          </p>
-          <p>{description}</p>
-        </div>
-      </section>
-      <Services />
-      <Footer />
-    </div>
-    <MachineLayer />
+    <Hero />
+    <section id="studio" aria-labelledby="origin">
+      <h2 id="origin">What’s brol?</h2>
+      <div>
+        <p>
+          In Brussels, <em>brol</em> is the stuff you keep in a drawer just in case. Websites have
+          drawers too.
+        </p>
+        <p>{description}</p>
+      </div>
+    </section>
+    <Services />
+    <Footer />
   </main>
 </Layout>

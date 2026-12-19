@@ -2,9 +2,9 @@
 
 ## Page and content
 
-[Astro](https://astro.build/) renders [index.astro](src/pages/index.astro) at build time and inlines the [stylesheet](src/styles/global.css). The Human and Machine radio buttons switch views through CSS. Native `details` elements open the service examples.
+[Astro](https://astro.build/) renders [index.astro](src/pages/index.astro) at build time and inlines the [stylesheet](src/styles/global.css). Native `details` elements open the service examples.
 
-[content.ts](src/data/content.ts) supplies the service copy and the organisation's contact details. The Machine view prints the same JSON-LD that [Layout.astro](src/layouts/Layout.astro) adds to the page head.
+[content.ts](src/data/content.ts) supplies the service copy and the organisation's contact details. [Layout.astro](src/layouts/Layout.astro) embeds the organisation and its 3 services as JSON-LD in the page head.
 
 Contact links open an email draft. The homepage no longer calls [the form endpoint](functions/api/submit-form.ts), which echoes submissions without delivering them.
 
