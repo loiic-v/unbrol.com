@@ -1,4 +1,3 @@
-export const email = "hello@unbrol.com";
 export const tagline = "Your site, minus the brol.";
 export const description =
   "We remove code that slows your site down, make your services easier to find and automate the chores that eat up your morning.";
@@ -45,7 +44,7 @@ export const organization = {
     addressLocality: "Brussels",
     addressCountry: "BE",
   },
-  email,
+  contactPoint: { "@type": "ContactPoint", url: "https://unbrol.com/#contact" },
   description,
   makesOffer: services.map(({ name, area, example, response }) => ({
     "@type": "Offer",

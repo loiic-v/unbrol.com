@@ -1,5 +1,5 @@
 ---
-import { services, email } from "../data/content";
+import { services } from "../data/content";
 import Icon from "./Icon.astro";
 ---
 
@@ -17,8 +17,8 @@ import Icon from "./Icon.astro";
           </h3>
           <p>{example}</p>
           <p>{response}</p>
-          <a class="contact" href={`mailto:${email}?subject=${encodeURIComponent(question)}`}>
-            {action} <Icon name="out" />
+          <a class="contact" href="#contact" data-subject={question}>
+            {action} <Icon name="down" />
           </a>
         </div>
       </details>
