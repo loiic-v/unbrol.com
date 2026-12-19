@@ -1,15 +1,51 @@
 ---
 import Icon from "./Icon.astro";
-import { email, organization } from "../data/content";
+import { organization } from "../data/content";
 ---
 
 <footer>
-  <div class="invitation">
-    <h2>Send us the messy bit.</h2>
-    <a class="contact" href={`mailto:${email}`}>
-      {email} <Icon name="out" />
-    </a>
-  </div>
+  <section class="invitation" id="contact" aria-labelledby="contact-title">
+    <h2 id="contact-title">
+      Send us the <em>messy bit.</em>
+    </h2>
+    <form action="/api/submit-form" method="post" aria-label="Contact UNBRØL">
+      <label>
+        Your email
+        <input
+          name="email"
+          type="email"
+          autocomplete="email"
+          required
+          maxlength="254"
+          placeholder="you@company.com"
+        />
+      </label>
+      <label>
+        Subject
+        <input name="subject" required maxlength="100" placeholder="What’s getting in the way?" />
+      </label>
+      <label class="message">
+        Message
+        <textarea
+          name="message"
+          rows="4"
+          required
+          maxlength="4000"
+          placeholder="A link or a few words is enough."
+        ></textarea>
+      </label>
+      <label hidden>
+        Leave this field empty
+        <input name="company_fax" tabindex="-1" autocomplete="off" />
+      </label>
+      <div class="send">
+        <button type="submit">
+          <span>Send message</span> <Icon name="out" />
+        </button>
+        <p role="status" aria-live="polite"></p>
+      </div>
+    </form>
+  </section>
   <div class="credits">
     <span>UNBRØL</span>
     <span>Bruxelles / Brussel since {organization.foundingDate}</span>
@@ -18,3 +54,9 @@ import { email, organization } from "../data/content";
     </a>
   </div>
 </footer>
+
+<script>
+  import { mountContact } from "../scripts/contact";
+  const form = document.querySelector<HTMLFormElement>("#contact form");
+  if (form) mountContact(form);
+</script>

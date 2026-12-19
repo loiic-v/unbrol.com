@@ -22,3 +22,8 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# Local Cloudflare builds and generated runtime types
+.wrangler/
+.dev.vars*
+contact-worker/worker-configuration.d.ts

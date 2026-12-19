@@ -6,7 +6,13 @@
 
 [content.ts](src/data/content.ts) supplies the service copy and the organisation's contact details. [Layout.astro](src/layouts/Layout.astro) embeds the organisation and its 3 services as JSON-LD in the page head.
 
-Contact links open an email draft. The homepage no longer calls [the form endpoint](functions/api/submit-form.ts), which echoes submissions without delivering them.
+## Contact
+
+The header and service links lead to the [contact form](src/components/Footer.astro). Each service suggests a subject. [The browser script](src/scripts/contact.ts) keeps the draft on failure. Without JavaScript, the browser submits the form and receives an HTML response.
+
+[The Pages function](functions/api/submit-form.ts) checks the request origin and size, then passes it to [a private Worker](contact-worker/index.js) through the `CONTACT` service binding. The Worker limits submissions to 5 per minute per IP, validates the fields and sends to the verified address in `CONTACT_INBOX`. It sets the visitor's address as `Reply-To`. The form reports success only after the email service returns a message ID.
+
+The Worker has no public URL. Both preview and production use the same mailbox. Run `npm test` with Node 24 or later to exercise delivery and error handling with a simulated mailbox. The static Astro dev server does not run Pages Functions.
 
 ## Signal
 
@@ -19,6 +25,8 @@ The frame loop stops once the Ø forms, when the scene leaves the viewport or wh
 ## Deployment
 
 [Cloudflare Pages](https://pages.cloudflare.com/) builds [the repository](https://github.com/loiic-v/unbrol.com) with `npm run build` and serves `dist/`. The `main` branch publishes to [unbrol.com](https://unbrol.com/). Branch previews set `noindex` and omit analytics.
+
+Deploy changes to [the mail Worker](contact-worker/wrangler.toml) separately with `npx wrangler deploy --config contact-worker/wrangler.toml` in the personal account. It uses [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/) on `notify.unbrol.com`. Keep the destination in the Worker secret. After a binding change, run `npx wrangler types --env-interface ContactEnv --include-main-module=false` in `contact-worker/`.
 
 To reproduce a branch preview locally, run
 

@@ -1,49 +1,71 @@
 interface Env {
-  // bindings
+  CONTACT: { fetch(request: Request): Promise<Response> };
 }
 
-export const onRequestPost = async (context: { request: Request, env: Env }) => {
-  const { request } = context;
-  
-  try {
-    const formData = await request.formData();
-    // Convert multiple checkboxes for 'interest' into array if needed, 
-    // but Object.fromEntries takes last value.
-    // Better to handle manually.
-    const output: Record<string, any> = {};
-    for (const [key, value] of formData.entries()) {
-      if (output[key]) {
-        if (!Array.isArray(output[key])) {
-          output[key] = [output[key]];
-        }
-        output[key].push(value);
-      } else {
-        output[key] = value;
-      }
-    }
+const feedback = {
+  200: "Your message has been sent.",
+  403: "Send your message from the contact form on unbrol.com.",
+  413: "Your message is too long. Please shorten it and try again.",
+  422: "Check your email address, subject and message, then try again.",
+  429: "Please wait a minute before trying again.",
+  503: "We couldn’t send your message. Please try again in a moment.",
+} as const;
 
-    // Simulate processing
-    await new Promise(r => setTimeout(r, 500));
+export async function onRequestPost({ request, env }: { request: Request; env: Env }) {
+  const wantsJSON = request.headers.get("Accept")?.includes("application/json");
+  const url = new URL(request.url);
 
-    return new Response(JSON.stringify({
-      status: "SIGNAL_RECEIVED",
-      message: "Transmission successful. We will unbrol your request shortly.",
-      data: output,
-      timestamp: new Date().toISOString()
-    }), {
-      status: 200,
-      headers: { 
-        "Content-Type": "application/json" 
-      }
-    });
+  function result(status: keyof typeof feedback) {
+    const message = feedback[status];
+    const headers = new Headers({ "Cache-Control": "no-store" });
+    if (status === 429) headers.set("Retry-After", "60");
+    const ok = status === 200;
+    if (wantsJSON) return Response.json({ ok, message }, { status, headers });
 
-  } catch (err) {
-    return new Response(JSON.stringify({
-      status: "ERROR",
-      message: "Signal Lost."
-    }), {
-      status: 500,
-      headers: { "Content-Type": "application/json" }
-    });
+    headers.set("Content-Type", "text/html; charset=utf-8");
+    return new Response(
+      `<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact UNBRØL</title>
+<style>body{margin:12vh auto;padding:1.5rem;max-width:38rem;background:#101010;color:#f6f6f3;font:1.25rem/1.5 system-ui}a{color:#e2ff00}h1{line-height:1.1}</style>
+<main><h1>${ok ? "Thank you." : "Message not sent."}</h1>
+<p>${message}</p><a href="${ok ? "/" : "/#contact"}">${ok ? "Back to UNBRØL" : "Back to the form"}</a></main></html>`,
+      { status, headers },
+    );
   }
-};
+
+  if (request.headers.get("Origin") !== url.origin) return result(403);
+  if (request.headers.get("Content-Type")?.split(";")[0] !== "application/x-www-form-urlencoded") {
+    return result(422);
+  }
+  const maxBytes = 56_000;
+  if (Number(request.headers.get("Content-Length")) > maxBytes) return result(413);
+  const reader = request.body?.getReader();
+  if (!reader) return result(422);
+  try {
+    const body = new Uint8Array(maxBytes);
+    let offset = 0;
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (offset + value.length > maxBytes) {
+        await reader.cancel();
+        return result(413);
+      }
+      body.set(value, offset);
+      offset += value.length;
+    }
+    const delivery = await env.CONTACT.fetch(
+      new Request("https://contact.internal/", {
+        method: "POST",
+        headers: { "X-Contact-Client": request.headers.get("CF-Connecting-IP") || "unknown" },
+        body: body.subarray(0, offset),
+      }),
+    );
+    if (delivery.status === 204) return result(200);
+    if (delivery.status === 422 || delivery.status === 429) return result(delivery.status);
+    return result(503);
+  } catch {
+    return result(503);
+  }
+}

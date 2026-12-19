@@ -1,0 +1,11 @@
+name = "unbrol-com"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-01-18"
+
+[[services]]
+binding = "CONTACT"
+service = "unbrol-contact"
+
+[[env.production.services]]
+binding = "CONTACT"
+service = "unbrol-contact"

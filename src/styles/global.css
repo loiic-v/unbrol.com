@@ -150,11 +150,11 @@ header .contact {
   white-space: nowrap;
   gap: 1.1em;
 }
-.contact .out {
+.contact .down {
   transition: transform 0.22s;
 }
-.contact:hover .out {
-  transform: translate(0.12em, -0.12em);
+.contact:hover .down {
+  transform: translateY(0.16em);
 }
 .credits {
   gap: 2em;
@@ -392,20 +392,90 @@ footer {
 }
 .invitation {
   display: grid;
-  grid-template-columns: 26% 1fr;
-  align-items: baseline;
-  padding-bottom: 4vw;
+  grid-template-columns: 41% 1fr;
+  align-items: start;
+  gap: var(--pad);
+  padding-block: 0 5vw;
+  scroll-margin-top: 3rem;
 }
 .invitation h2 {
-  font: clamp(1.33rem, 1.8vw, 2.6rem)/1.2 var(--book);
-  letter-spacing: -0.01em;
+  font: clamp(2.9rem, 5.85vw, 9.5rem)/0.99 var(--book);
+  letter-spacing: -0.055em;
+  max-width: 10ch;
 }
-.invitation a {
-  font-size: 6.3vw;
+.invitation em {
   color: var(--volt);
-  letter-spacing: -0.065em;
+  font-style: normal;
+  display: block;
+}
+.invitation form {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.35rem, 2.8vw, 4rem) var(--pad);
+  min-width: 0;
+  color-scheme: dark;
+  --focus: var(--volt);
+  font-size: clamp(1rem, 1.13vw, 1.4rem);
+}
+.invitation label:not([hidden]) {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 0;
+}
+.invitation :is(input, textarea) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0.65em 0;
+  font: inherit;
+  font-size: clamp(1rem, 1.32vw, 1.7rem);
+  line-height: 1.4;
+  color: white;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid #878787;
+}
+.invitation textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+.invitation ::placeholder {
+  color: #aaa;
+  opacity: 1;
+}
+.message,
+.send {
+  grid-column: 1 / -1;
+}
+.send {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.1rem;
+}
+.send button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding: 0.9em 1.15em;
+  background: var(--volt);
+  color: var(--ink);
   font-weight: 500;
-  line-height: 1.12;
+  letter-spacing: -0.02em;
+}
+.send button:hover {
+  background: var(--paper);
+}
+.send button:disabled {
+  cursor: wait;
+}
+.send p:not(:empty) {
+  flex: 1 1 15rem;
+}
+.send p:empty {
+  display: none;
 }
 .credits {
   padding-top: 1vw;
@@ -443,8 +513,11 @@ footer {
   .invitation {
     padding-top: 1rem;
   }
-  .invitation a {
-    font-size: 8vw;
+  .invitation h2 {
+    max-width: none;
+  }
+  .invitation em {
+    display: inline;
   }
   header {
     gap: 1rem;
@@ -536,8 +609,11 @@ footer {
   .invitation {
     gap: 1.25rem;
   }
+  .invitation form {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .invitation h2 {
-    font-size: 1.65rem;
+    font-size: clamp(2.45rem, 10.1vw, 3rem);
   }
   .credits span + span {
     display: none;
@@ -550,7 +626,7 @@ footer {
   .caption p:nth-child(2) {
     font-size: 1.08rem;
   }
-  header .contact .out {
+  header .contact .down {
     display: none;
   }
   .steady {
