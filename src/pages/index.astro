@@ -1,15 +1,31 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import HumanLayer from "../components/HumanLayer.astro";
+import Navigation from "../components/Navigation.astro";
+import Hero from "../components/Hero.astro";
+import Services from "../components/Services.astro";
+import Footer from "../components/Footer.astro";
 import MachineLayer from "../components/MachineLayer.astro";
-import ContactOverlay from "../components/ContactOverlay.astro";
-import ModeToggle from "../components/ModeToggle.astro";
-import { data } from "../data/content";
+import { description } from "../data/content";
 ---
 
-<Layout title={`${data.entity} – ${data.type}, ${data.location}`}>
-  <ModeToggle slot="ui" />
-  <HumanLayer />
-  <MachineLayer slot="machine-layer" />
-  <ContactOverlay slot="contact-overlay" />
+<Layout>
+  <Navigation />
+  <main id="content">
+    <div class="human">
+      <Hero />
+      <section id="studio" aria-labelledby="origin">
+        <h2 id="origin">What’s brol?</h2>
+        <div>
+          <p>
+            In Brussels, <em>brol</em> is the stuff you keep in a drawer just in case. Websites have
+            drawers too.
+          </p>
+          <p>{description}</p>
+        </div>
+      </section>
+      <Services />
+      <Footer />
+    </div>
+    <MachineLayer />
+  </main>
 </Layout>

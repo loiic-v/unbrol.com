@@ -1,36 +1,16 @@
-# UNBRØL – Radical subtraction
+# UNBRØL
 
-UNBRØL is a digital infrastructure entity based in Brussels. We focus on removing clutter ("brol") to deliver high-performance, strictly essential web experiences.
+[UNBRØL](https://unbrol.com/) is an independent web studio in Brussels. Its homepage uses [Astro](https://astro.build/) and ships as a static page.
 
-## Architecture
+Hold the pointer or a finger still inside the ring above Brussels. The signal settles into a Ø. Click the scene or use the button to switch between motion and stillness. With reduced motion or JavaScript disabled, the page opens on the Ø.
 
-This project is built on a **zero-JS** philosophy (with progressive enhancement) for maximum performance and durability.
+## Local development
 
-### Core stack
-
-- **Engine**: [Astro](https://astro.build) (static site generation)
-- **Styling**: [Tailwind CSS](https://tailwindcss.com) (v4 with `@theme` configuration)
-- **Deployment**: Cloudflare Pages
-- **Serverless**: Cloudflare Pages Functions (form handling)
-
-### Key features
-
-- **CSS-driven state**: the Brol-Switch (human/machine view) and the contact overlay are 2 checkboxes read with `html:has(:checked)`. No client-side JavaScript is needed for core navigation.
-- **Scroll-driven motion**: grid rules draw in, the manifesto lights up, the footer wordmark loses its slash at the end of the page. All CSS, feature-detected, off under reduced motion.
-- **Machine layer**: a raw JSON view of the site's content, exposed as a secondary interface layer.
-- **Progressive enhancement**: a custom cursor, a terminal easter egg and an inline form submit are added with vanilla JavaScript, but the site remains fully functional without them.
-
-See `ARCHITECTURE.md` for details.
-
-## Development
-
-```bash
-# Install dependencies
-npm install
-
-# Start local dev server
+```sh
+npm ci
 npm run dev
-
-# Build for production
-npm run build
 ```
+
+Run `npm run build` to generate `dist/` and `npm run preview` to serve it locally.
+
+See [Architecture](ARCHITECTURE.md) for the animation, page content and branch previews.
