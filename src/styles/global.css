@@ -10,7 +10,6 @@
   --volt: #e2ff00;
   --display: "Archivo Black", Arial, sans-serif;
   --book: Newsreader, Georgia, serif;
-  --mono: "JetBrains Mono", monospace;
   --pad: clamp(1.05rem, 2.7vw, 5rem);
   --line: 1px solid var(--rule);
   --rule: #222;
@@ -30,8 +29,7 @@ body,
 h1,
 h2,
 h3,
-p,
-pre {
+p {
   margin: 0;
 }
 ::selection {
@@ -43,9 +41,7 @@ a {
   text-decoration: none;
 }
 button,
-summary,
-label,
-input {
+summary {
   cursor: pointer;
 }
 button {
@@ -53,9 +49,6 @@ button {
   background: none;
   color: inherit;
   font: inherit;
-}
-input {
-  margin: 0;
 }
 h1,
 h2,
@@ -93,8 +86,6 @@ nav,
 .contact,
 .back,
 .credits,
-.mode,
-.mode label,
 .place {
   display: flex;
   align-items: center;
@@ -132,23 +123,6 @@ nav a:hover,
   width: 1.4em;
   height: 1.4em;
 }
-.mode {
-  border: none;
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-  position: relative;
-  min-height: 44px;
-  letter-spacing: -0.015em;
-  font-size: clamp(0.81rem, 1vw, 1.1rem);
-}
-.mode label {
-  gap: 0.48em;
-  padding: 0.6em 1em;
-}
-
-.mode legend,
-.mode input,
 .skip:not(:focus) {
   position: absolute;
   inline-size: 1px;
@@ -164,13 +138,9 @@ nav a:hover,
   background: black;
   color: white;
 }
-.mode input:focus-visible + label,
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 4px;
-}
-.mode input:focus-visible {
-  outline: none;
 }
 .contact,
 .back {
@@ -208,46 +178,6 @@ summary::-webkit-details-marker {
 details[open] .plus {
   transform: rotate(45deg);
 }
-.raw {
-  display: none;
-  padding: var(--pad);
-  background: var(--ink);
-  color: var(--paper);
-  min-height: 95svh;
-}
-.raw h1 {
-  font-size: clamp(2rem, 6vw, 7rem);
-}
-.raw p {
-  margin: 1rem 0 2rem;
-}
-.raw a {
-  text-decoration: underline;
-}
-.raw pre {
-  font: clamp(0.84rem, 1.2vw, 1.25rem)/1.6 var(--mono);
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-}
-.raw b {
-  color: var(--volt);
-  font-weight: 400;
-}
-body:has(#mode:checked) .human,
-body:has(#mode:checked) header nav {
-  display: none;
-}
-body:has(#mode:checked) .raw {
-  display: block;
-}
-body:has(#mode:checked) .mode {
-  margin-left: auto;
-}
-@supports not selector(:has(input)) {
-  .mode {
-    display: none;
-  }
-}
 body {
   padding-inline: var(--pad);
 }
@@ -268,22 +198,6 @@ header {
 }
 header .place {
   margin-left: -1vw;
-}
-
-.mode label {
-  font: inherit;
-  padding-inline: 0.7em;
-}
-.mode label:last-child {
-  border-left: 1px solid #999;
-  padding-right: 0;
-}
-.mode input:not(:checked) + label {
-  color: #626262;
-}
-.mode input:checked + label {
-  text-decoration: underline;
-  text-underline-offset: 0.35em;
 }
 header .contact {
   border: 1px solid black;
@@ -470,11 +384,8 @@ summary:hover .plus {
 .answer .contact:hover {
   background: var(--volt);
 }
-footer,
-.raw {
-  margin-inline: calc(-1 * var(--pad));
-}
 footer {
+  margin-inline: calc(-1 * var(--pad));
   background: var(--ink);
   color: var(--paper);
   padding: 4.7vw var(--pad) 1vw;
@@ -559,12 +470,6 @@ footer {
   }
 }
 @media (max-width: 48rem) {
-  header nav {
-    display: none;
-  }
-  .mode {
-    margin-left: auto;
-  }
   .caption {
     grid-template-columns: auto auto auto;
   }
@@ -585,16 +490,14 @@ footer {
   header {
     gap: 0.6rem;
     justify-content: space-between;
-  }
-  .mode {
-    margin: auto;
-  }
-  .mode label {
     font-size: 0.875rem;
-    padding: 0.45rem;
+    flex-wrap: wrap;
+  }
+  header nav {
+    margin-left: 0;
+    gap: clamp(0.75rem, 5vw, 1.5rem);
   }
   header .contact {
-    font-size: 0.875rem;
     gap: 0.45em;
   }
 
@@ -662,14 +565,6 @@ footer {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
-  }
-}
-@media (forced-colors: active) {
-  .mode label {
-    border: 1px solid ButtonText;
-  }
-  .mode input:checked + label {
-    outline: 2px solid Highlight;
   }
 }
 [tabindex="-1"]:focus {
