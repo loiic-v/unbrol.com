@@ -68,8 +68,8 @@ const shop = answer([
 ]);
 
 /** Opens the drawer. `scale` answers each weighing; everything outside the site is cut off. */
-async function open({ scale = () => shop, viewport = { width: 1440, height: 900 }, touch = false, lose = "" } = {}) {
-  const context = await browser.newContext({ viewport, hasTouch: touch, reducedMotion: "reduce" });
+async function open({ scale = () => shop, viewport = { width: 1440, height: 900 }, touch = false, lose = "", motion = "reduce" } = {}) {
+  const context = await browser.newContext({ viewport, hasTouch: touch, reducedMotion: motion });
   const page = await context.newPage();
   const asked = [];
   const errors = [];
@@ -98,8 +98,8 @@ async function open({ scale = () => shop, viewport = { width: 1440, height: 900 
       things: document.querySelectorAll(".thing:not(.off)").length,
       label: document.querySelector(".label").innerText.trim().replace(/\s+/g, " "),
       note: document.querySelector(".note").textContent,
-      clock: document.querySelector(".clock").hidden ? "" : document.querySelector(".clock").textContent,
-      locked: document.querySelector('.address button[type="submit"]').disabled,
+      drawn: document.querySelectorAll(".thing").length,
+      locked: document.querySelector('.address button[type="submit"]').getAttribute("aria-disabled") === "true",
       after: !document.querySelector(".after").hidden,
       again: !document.querySelector(".again").hidden,
     }));
@@ -108,7 +108,7 @@ async function open({ scale = () => shop, viewport = { width: 1440, height: 900 
     await page.press("#address", "Enter");
   };
   const settled = async () => {
-    await page.waitForFunction(() => !document.querySelector('.address button[type="submit"]').disabled);
+    await page.waitForFunction(() => !document.querySelector('.address button[type="submit"]').hasAttribute("aria-disabled"));
     await page.waitForFunction(() => !document.querySelector(".thing.waiting"));
   };
   return { page, context, asked, errors, read, weigh, settled, landed };
@@ -150,34 +150,114 @@ test("the drawer in a browser", async (t) => {
     assert.deepEqual([seen.name, seen.figure], ["A BIG NEWS SITE", "77 seconds"]);
     for (let press = 0; press < 4; press++) await page.press("#address", "Enter");
     await page.click('.address button[type="submit"]', { force: true });
-    // While the scale works the stage keeps the site it shows: never a name over another site's figures.
+    // While the scale works: the name alone, and the seconds going by.
     seen = await read();
-    assert.deepEqual([seen.name, seen.figure, seen.things], ["A BIG NEWS SITE", "77 seconds", 10]);
-    assert.match(seen.clock, /^\d+ seconds? so far\. A test phone is opening yourshop\.be/);
-    assert.equal(seen.locked, true);
+    assert.deepEqual([seen.name, seen.drawn, seen.locked], ["YOURSHOP .BE", 0, true]);
+    assert.match(`${seen.figure} ${seen.rest}`, /^\d+ seconds? so far\. A test phone is opening yourshop\.be/);
     await settled();
     seen = await read();
     assert.deepEqual(asked, ["https://www.yourshop.be/"]);
     assert.deepEqual([seen.name, seen.figure, seen.things], ["YOURSHOP .BE", "4 seconds", 2]);
     assert.equal(seen.rest, "before a phone has all of yourshop.be. 800 kB.");
-    assert.equal(seen.clock, "");
     // A company name from the report is never written into the page as markup.
     assert.equal(await page.locator(".drawer img[src='x']").count(), 0);
     assert.deepEqual(errors, []);
     await context.close();
   });
 
-  await t.test("a weighing that fails shows No weight, its reason and no figure", async () => {
-    const { context, read, weigh, settled } = await open({
-      scale: () => ({ status: 408, body: { status: "fail", code: "EBRWSRTIMEOUT" } }),
-    });
-    await weigh("yourshop.be");
+  await t.test("while a site is weighed, nothing of another site shows with its name", async () => {
+    const { page, context, asked, read, settled } = await open({ scale: (nth) => ({ ...shop, wait: nth === 1 ? 4000 : 600 }), motion: "no-preference" });
+    // A label of the news site is on screen when the visitor presses.
+    await page.focus(".thing");
+    assert.match((await read()).label, /^Th(is is|ese are) not /);
+    const others = /77|15\.4 MB|news site|\bnot\b|Take it off/i;
+    const stageText = () => {
+      const section = document.querySelector(".drawer");
+      const text = (selector) => section.querySelector(selector).innerText.trim().replace(/\s+/g, " ");
+      return {
+        name: text(".name"),
+        words: [".readout", ".label", ".note"].map(text).join(" | "),
+        drawn: section.querySelectorAll(".thing").length,
+        after: !section.querySelector(".after").hidden,
+        squash: getComputedStyle(section.querySelector(".name")).transform,
+      };
+    };
+    // Read in the same task as the press: no frame can show the old pile under the new name.
+    const press = (address) =>
+      page.evaluate(
+        ([read, address]) => {
+          document.querySelector("#address").value = address;
+          document.querySelector(".address").requestSubmit();
+          return new Function(`return (${read})()`)();
+        },
+        [stageText.toString(), address],
+      );
+    const pressed = await press("yourshop.be");
+    for (const seen of [pressed, await page.evaluate(stageText), await page.waitForTimeout(700).then(() => page.evaluate(stageText))]) {
+      assert.equal(seen.name, "YOURSHOP .BE");
+      assert.deepEqual([seen.drawn, seen.after], [0, false]);
+      assert.match(seen.words, /^\d+ seconds? so far\. A test phone is opening yourshop\.be and we count every file\. A visitor would be waiting too\. \|  \| $/);
+      assert.doesNotMatch(seen.words, others);
+    }
+    // Once the name has sprung back from under the pile, it breathes.
+    await page.waitForTimeout(500);
+    const breaths = [];
+    for (let sample = 0; sample < 4; sample++) {
+      // The fourth number of the matrix is how tall the name stands.
+      breaths.push(Number((await page.evaluate(stageText)).squash.split(",")[3]));
+      await page.waitForTimeout(300);
+    }
+    assert.ok(Math.max(...breaths) - Math.min(...breaths) > 0.02, `the name does not breathe: ${breaths}`);
+    assert.ok(breaths.every((tall) => tall > 0.8 && tall < 1), `the name leaves its breath: ${breaths}`);
+    // An example cannot put its pile under the name being weighed.
+    assert.equal(await page.getAttribute('[data-site="shop"]', "aria-disabled"), "true");
+    await page.click('[data-site="shop"]', { force: true });
+    const during = await page.evaluate(stageText);
+    assert.deepEqual([during.name, during.drawn], ["YOURSHOP .BE", 0]);
     await settled();
     const seen = await read();
+    assert.deepEqual(asked, ["https://yourshop.be/"]);
+    assert.deepEqual([seen.name, seen.figure, seen.things], ["YOURSHOP .BE", "4 seconds", 2]);
+    // A verdict is on screen when the next address is sent: it leaves with its site too.
+    for (let left = 2; left > 0; left--) {
+      // A thing can be taken once it has landed.
+      await page.waitForFunction((left) => {
+        const things = document.querySelectorAll(".thing:not(.off)");
+        if (things.length < left) return true;
+        things[0].click();
+        return false;
+      }, left, { polling: 100 });
+    }
+    assert.equal((await read()).after, true);
+    const next = await press("othershop.be");
+    assert.deepEqual([next.name, next.drawn, next.after], ["OTHERSHOP .BE", 0, false]);
+    assert.doesNotMatch(next.words, /yourshop|800 kB|400 kB|instead|4 seconds/i);
+    await settled();
+    await context.close();
+  });
+
+  await t.test("a weighing that fails shows No weight, its reason and no figure", async () => {
+    const { page, context, read, settled } = await open({
+      scale: () => ({ status: 408, body: { status: "fail", code: "EBRWSRTIMEOUT" } }),
+    });
+    // Pressed with the keyboard, the button locks and keeps the focus.
+    const focused = () => page.evaluate(() => document.activeElement.textContent.trim());
+    await page.fill("#address", "yourshop.be");
+    await page.focus('.address button[type="submit"]');
+    await page.keyboard.press("Space");
+    assert.deepEqual([(await read()).locked, await focused()], [true, "Weigh it"]);
+    await settled();
+    const seen = await read();
+    assert.deepEqual([seen.locked, await focused()], [false, "Weigh it"]);
     assert.equal(seen.figure, "No weight");
     assert.equal(seen.rest, "for yourshop.be, and we will not invent one.");
     assert.match(seen.note, /^The scale gave up on yourshop\.be after \d+ seconds?\./);
-    assert.deepEqual([seen.name, seen.things, seen.after, seen.again], ["YOURSHOP .BE", 0, true, false]);
+    assert.deepEqual([seen.name, seen.drawn, seen.after, seen.again], ["YOURSHOP .BE", 0, true, false]);
+    // The 3 sites we weighed stay within reach.
+    assert.equal(await page.getAttribute('[data-site="shop"]', "aria-disabled"), null);
+    await page.click('[data-site="shop"]');
+    await page.waitForFunction(() => document.querySelector(".readout b").textContent === "15 seconds");
+    assert.equal((await read()).note, "");
     await context.close();
   });
 

@@ -6,7 +6,7 @@
 
 ## What the visitor can do
 
-- Pick 1 of 3 sites I measured, or type an address and weigh it. The name on the stage always belongs to the figures beside it: typing changes nothing, and the stage keeps its site until the weighing returns.
+- Pick 1 of 3 sites I measured, or type an address and weigh it. The name on the stage always belongs to the figures beside it. Typing changes nothing. Pressing "Weigh it" clears the pile and the figures at once, and the typed name waits alone until the weighing returns.
 - Read an object's label: what it is not, what it is, a dry line, its seconds, megabytes and file count.
 - Take objects off by dragging, by a click, by a tap and the "Take it off" button, or with Tab and Enter.
 - Read the verdict when the pile is gone, then send me the address or pile everything back.
@@ -81,7 +81,7 @@ Microlink, because it is the only real measurement that needs no account, no key
 
 ### What leaves the browser
 
-[readAddress](../src/drawer/sums.ts) keeps the host name and sends `https://<host>/` only: no path, no query, no fragment. It refuses anything that is not a public web address: other protocols, ports, credentials, IP addresses and private names such as `.local`, `.internal` or `localhost`. Typing renames the pile on the page and sends nothing. The request leaves on "Weigh it".
+[readAddress](../src/drawer/sums.ts) keeps the host name and sends `https://<host>/` only: no path, no query, no fragment. It refuses anything that is not a public web address: other protocols, ports, credentials, IP addresses and private names such as `.local`, `.internal` or `localhost`. Typing changes nothing on the page and sends nothing. The request leaves on "Weigh it".
 
 Private names are refused too, so they never reach Microlink: `.local`, `.internal`, `.home.arpa`, `.localdomain`, `.intranet`, `.private`, and public names that point back into a private network, such as `nip.io`. A name is at most 253 characters. Names with accents or in another alphabet are weighed, and shown the way the visitor typed them.
 
@@ -121,7 +121,7 @@ The page never shows a number it did not measure. The figure becomes "No weight"
 | The site refused the test phone | example.com did not open for the test phone. Some sites turn robots away. Send us the address instead. |
 | No answer, a blocker, or the weighing code could not load | The scale did not answer. If a blocker stopped the request, it did its job. |
 
-While it measures, the stage does not change, so no name ever stands over another site's figures. A line under the field counts the seconds the visitor has waited, a volt line runs under the address, and the pile on the stage can still be taken apart.
+While it measures, the stage shows the visitor's name alone. The pile, the figures and the label of the site shown before leave in the same instant as the press, so no name ever stands with another site's weight. The name breathes, a volt line runs along its foot and the big figure counts the seconds the visitor has waited. "Weigh it" and the 3 example buttons do nothing until the answer. They say so with `aria-disabled` and are not disabled, because a disabled button drops the keyboard focus to the top of the page. With reduced motion the name stands still and the counter still runs.
 
 ## The page's own weight
 
