@@ -337,6 +337,11 @@ test("the drawer in a browser", async (t) => {
 
   await t.test("a finger that starts on a thing can still scroll the page", async (t) => {
     const { page, context } = await open({ viewport: { width: 390, height: 844 }, touch: true });
+    // On a phone the lightest thing is still 24 px on its short side.
+    const smallest = await page.evaluate(() =>
+      Math.min(...[...document.querySelectorAll(".thing")].map((thing) => Math.min(thing.offsetWidth, thing.offsetHeight))),
+    );
+    assert.ok(smallest >= 24, `a thing is ${smallest} px on its short side`);
     // The swipe must start on a thing, so wait until the pile has stopped moving.
     const still = await page.waitForFunction(() => {
       const rect = document.querySelector(".thing:not(.off)").getBoundingClientRect();

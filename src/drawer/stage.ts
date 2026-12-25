@@ -189,8 +189,10 @@ export function mountDrawer(section: HTMLElement) {
     const above = height - base - word.height * flat - 8;
     const unit = Math.min(((room / columns) * 1.08) / Math.max(0.01, ...live.map((body) => body.w0)), above / tallest);
     for (const body of live) {
-      body.w = body.w0 * unit;
-      body.h = body.h0 * unit;
+      // The lightest thing still has to be picked with a finger: 24 px on its short side.
+      const grow = Math.max(unit, 24 / Math.min(body.w0, body.h0));
+      body.w = body.w0 * grow;
+      body.h = body.h0 * grow;
       body.button.style.width = `${body.w}px`;
       body.button.style.height = `${body.h}px`;
     }
