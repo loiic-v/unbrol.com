@@ -1,4 +1,4 @@
-# How the homepage works
+# How the site works
 
 ## Page and content
 
@@ -9,6 +9,16 @@
 [404.astro](src/pages/404.astro) becomes `dist/404.html`. Cloudflare Pages serves it with a 404 status for every unknown address. Without that file, Pages answers with the homepage and a 200 status.
 
 Shared links show [share.jpg](public/images/share.jpg), a 1200 × 630 crop of the hero with the signal at rest. Export it again if the hero images change.
+
+## The brol drawer
+
+[drawer.astro](src/pages/drawer.astro) is the page at `/drawer/`. It piles 15 kinds of brol on a site's name and counts the seconds a phone waits for them. [stage.ts](src/drawer/stage.ts) runs the pile, [sums.ts](src/drawer/sums.ts) holds the captions and the arithmetic, and [weigh.ts](src/drawer/weigh.ts) sorts a Lighthouse report into the 15 kinds.
+
+The 3 sites offered on the page were measured ahead and stored without their names in [sites.json](src/drawer/sites.json). A visitor's own address goes from the browser to [Microlink](https://microlink.io/), which runs Lighthouse and answers the browser. No server of ours takes part.
+
+The page has a 200 kB budget for a first visit. `npm test` builds the site and fails above it. [Layout.astro](src/layouts/Layout.astro) takes the page's own path, title and description, and skips the hero image preloads when `scenery` is false.
+
+[The drawer notes](docs/drawer.md) cover the method, the measurement services I compared, what leaves the browser and the failure lines. [design/drawer/](design/drawer/README.md) holds the picture pipeline and the credits.
 
 ## Contact
 

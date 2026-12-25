@@ -1,13 +1,14 @@
 {
   "name": "unbrol.com",
   "type": "module",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "pretest": "astro build"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.0",
