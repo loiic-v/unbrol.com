@@ -50,7 +50,7 @@ A visitor's own site is weighed for real by [Microlink](https://microlink.io/), 
 | --- | --- | --- | --- | --- |
 | Cost | Free | Free | Free | Free |
 | Account or key | None | A Google Cloud project and an API key | None new | None new |
-| Limit | 5 weighings a day per IP address. A repeat within 24 hours comes from their cache and does not count. | About 25,000 a day for the key, shared by all visitors | 10 browser minutes a day and 3 browsers at once on [Workers Free](https://developers.cloudflare.com/browser-rendering/platform/limits/) | 50 requests per run on [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) |
+| Limit | 5 weighings a day per IP address. A repeat within 24 hours comes from their cache in under 1 second. Once the 5 are used, even a repeat is refused until the next day. | About 25,000 a day for the key, shared by all visitors | 10 browser minutes a day and 3 browsers at once on [Workers Free](https://developers.cloudflare.com/browser-rendering/platform/limits/) | 50 requests per run on [Workers Free](https://developers.cloudflare.com/workers/platform/limits/) |
 | Delay | 6 seconds for a small page, 15 for a mid-weight shop. A heavy news site timed out after 26 seconds. | 10 to 30 seconds | Unmeasured | 1 to 3 seconds |
 | Same method as our 3 sites | Yes, Lighthouse 13.7 with the same phone and network profile | Yes | No, I would have to rewrite Lighthouse's audits | No, it runs no JavaScript and misses most of the brol |
 | Who sees what | Microlink sees the domain name and the visitor's IP address | Google sees the domain name. We see the IP address. | Only us | Only us |
@@ -101,7 +101,7 @@ While it measures, the name breathes under a volt line and the figure counts the
 
 ## The page's own weight
 
-The budget is 200 kB for a first visit, pictures and fonts included: 1 second on the same phone. `npm test` builds the site and fails above it. Lighthouse 13.9.1 measured 136,798 bytes in 16 requests on a local build, with a performance score of 100.
+The budget is 200 kB for a first visit, pictures and fonts included: 1 second on the same phone. `npm test` builds the site and fails above it. On the branch preview behind Cloudflare, Lighthouse 13.9.1 measured 137,161 bytes in 15 requests, a performance score of 100 and a largest paint at 1.1 seconds.
 
 To stay there, the page skips the homepage's 2 hero images, loads each object as an AVIF of 5 to 15 kB with a WebP fallback, and fetches the weighing code only on demand. After each visit it adds up what the browser downloaded and writes the real figure in "How we weigh".
 
