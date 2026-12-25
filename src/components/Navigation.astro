@@ -1,19 +1,25 @@
 ---
 import Icon from "./Icon.astro";
+
+interface Props {
+  // Set to "/" outside the homepage, where the sections live.
+  home?: string;
+}
+const { home = "" } = Astro.props;
 ---
 
 <header>
-  <a class="seal" href="#top" aria-label="UNBRØL home">
+  <a class="seal" href={home || "#top"} aria-label="UNBRØL home">
     Ø
   </a>
   <span class="place">
     <Icon name="globe" /> Brussels, Belgium
   </span>
   <nav aria-label="Studio">
-    <a href="#studio">Studio</a>
-    <a href="#services">Services</a>
+    <a href={`${home}#studio`}>Studio</a>
+    <a href={`${home}#services`}>Services</a>
   </nav>
-  <a class="contact" href="#contact">
+  <a class="contact" href={`${home}#contact`}>
     Contact <Icon name="down" />
   </a>
 </header>
