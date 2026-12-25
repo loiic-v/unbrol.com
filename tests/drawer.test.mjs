@@ -615,6 +615,13 @@ test("the page says who weighs a visitor's address, in How we weigh and nowhere 
   }
   assert.match(method, /<a href="https:\/\/microlink\.io\/privacy"[^>]*>privacy page<\/a>/);
   assert.match(method, /<a href="#contact">write to us<\/a>/);
+  // What starts the request, and where to object or complain.
+  assert.match(method, /Nothing is sent until you press (")Weigh it\1\./);
+  assert.match(method, /To ask a question or object, <a href="#contact">/);
+  assert.match(
+    method,
+    /complain to the <a href="https:\/\/www\.dataprotectionauthority\.be\/citizen\/actions\/lodge-a-complaint"[^>]*>\s*Belgian Data Protection Authority\s*<\/a\s*>\./,
+  );
   const form = html.slice(html.indexOf("<form"), html.indexOf("</form>"));
   assert.doesNotMatch(form, /Microlink|IP address/);
 });

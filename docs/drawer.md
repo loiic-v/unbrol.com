@@ -89,7 +89,7 @@ Private names are refused too, so they never reach Microlink: `.local`, `.intern
 
 ### What the page tells the visitor
 
-Nothing stands under the field. 1 paragraph in "How we weigh" says who receives what, with a link to [Microlink's privacy page](https://microlink.io/privacy) and to our contact form. I checked each fact on Microlink's own pages on 25 December 2026:
+Nothing stands under the field. 1 paragraph in "How we weigh" says who receives what and what starts the request, with a link to [Microlink's privacy page](https://microlink.io/privacy), to our contact form and to the Belgian Data Protection Authority. I checked each fact on Microlink's own pages on 25 December 2026:
 
 | The page says | Microlink's page |
 | --- | --- |
@@ -99,6 +99,10 @@ Nothing stands under the field. 1 paragraph in "How we weigh" says who receives 
 | Request logs are kept for 15 days | [Privacy](https://microlink.io/privacy): "We keep these API request logs for 15 days, then delete them." |
 | Partly with companies in the United States | [Subprocessors](https://microlink.io/subprocessors): Datadog (API request logs with URLs and IP addresses) and Sentry, both located in the United States |
 | We receive nothing | No request goes to a server of ours, and the page sets no cookie |
+| Nothing is sent until you press "Weigh it" | [measure.ts](../src/drawer/measure.ts) loads on that press or on Enter in the field, and a test counts 0 requests before it |
+| You can complain to the Belgian Data Protection Authority | Its page [Lodge a complaint](https://www.dataprotectionauthority.be/citizen/actions/lodge-a-complaint), opened on 25 December 2026 |
+
+The paragraph names no legal basis. The second review asked for one without wording it, and I did not pick one myself: the page says what happens, that the press sends the request.
 
 Not settled: Microlink's [pricing page](https://microlink.io/pricing) describes the free plan as "for trying the API, prototypes and evaluation". No page forbids calling it from a visitor's browser, and none allows it in so many words. An email to hello@microlink.io would settle it.
 

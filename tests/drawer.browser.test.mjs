@@ -152,6 +152,8 @@ test("the drawer in a browser", async (t) => {
     await page.fill("#address", "https://www.YourShop.be/cart?token=1#pay");
     let seen = await read();
     assert.deepEqual([seen.name, seen.figure], ["A BIG NEWS SITE", "77 seconds"]);
+    // The page says so: nothing is sent until the press.
+    assert.deepEqual(asked, []);
     for (let press = 0; press < 4; press++) await page.press("#address", "Enter");
     await page.click('.address button[type="submit"]', { force: true });
     // While the scale works: the name alone, and the seconds going by.
