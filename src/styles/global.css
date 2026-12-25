@@ -270,6 +270,38 @@ h1 {
   cursor: pointer;
   touch-action: manipulation;
 }
+.missing {
+  display: grid;
+  grid-template-columns: 52% 1fr;
+  gap: var(--pad);
+  align-items: end;
+  padding-bottom: 1.5vw;
+}
+.missing h1 {
+  margin-bottom: 0;
+}
+.missing p {
+  font-size: clamp(1rem, 1.42vw, 2.2rem);
+  letter-spacing: -0.03em;
+}
+.missing p + p {
+  margin-block: 0.15em 0.35em;
+  font: clamp(2rem, 3.9vw, 7rem)/1.02 var(--book);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.missing a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: clamp(1rem, 1.42vw, 2.2rem);
+  letter-spacing: -0.03em;
+  text-decoration: underline;
+  text-underline-offset: 0.32em;
+}
+.missing a:hover {
+  background: var(--volt);
+}
 #studio,
 #services {
   display: grid;
@@ -503,6 +535,11 @@ footer {
   }
 }
 @media (max-width: 53rem) {
+  .missing {
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+    padding-bottom: 0.75rem;
+  }
   #studio,
   #services,
   .invitation {

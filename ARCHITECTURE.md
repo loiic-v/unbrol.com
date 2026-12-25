@@ -6,6 +6,10 @@
 
 [content.ts](src/data/content.ts) supplies the service copy and the organisation's contact details. [Layout.astro](src/layouts/Layout.astro) embeds the organisation and its 3 services as JSON-LD in the page head.
 
+[404.astro](src/pages/404.astro) becomes `dist/404.html`. Cloudflare Pages serves it with a 404 status for every unknown address. Without that file, Pages answers with the homepage and a 200 status.
+
+Shared links show [share.jpg](public/images/share.jpg), a 1200 × 630 crop of the hero with the signal at rest. Export it again if the hero images change.
+
 ## Contact
 
 The header and service links lead to the [contact form](src/components/Footer.astro). Each service suggests a subject. [The browser script](src/scripts/contact.ts) keeps the draft on failure. Without JavaScript, the browser submits the form and receives an HTML response.

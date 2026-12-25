@@ -1,0 +1,44 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+---
+
+<Layout missing>
+  <Navigation home="/" />
+  <main id="content">
+    <div class="missing">
+      <h1>
+        <svg
+          role="img"
+          aria-label="404"
+          viewBox="0 0 354 114"
+          class="mark"
+          fill="currentColor"
+          fill-rule="evenodd"
+        >
+          <path id="four" d="M60 4h42v62h14v26h-14v17H68V92H0V68Zm8 32L38 66h30Z" />
+          <path
+            d="M177 2c-35 0-58 21-58 54.5S142 111 177 111s58-21 58-54.5S212 2 177 2Zm0 29c15 0 22 11 22 25.5S192 82 177 82s-22-11-22-25.5S162 31 177 31Z"
+          />
+          <path class="slash" d="M127 108 227 5" stroke="currentColor" stroke-width="15" />
+          <use href="#four" x="238" />
+        </svg>
+      </h1>
+      <div>
+        <p>Page not found</p>
+        <p>We looked in every drawer.</p>
+        <a href="/">Back to the homepage</a>
+      </div>
+    </div>
+    <svg
+      class="scene"
+      viewBox="0 0 2172 724"
+      preserveAspectRatio="xMidYMid slice"
+      role="img"
+      aria-label="A yellow line misses the concrete ring that floats above Brussels."
+    >
+      <image href="/images/brussels.webp" width="2172" height="724" />
+      <path d="M1100 828 1972 -108" fill="none" stroke="var(--volt)" stroke-width="29" />
+    </svg>
+  </main>
+</Layout>
