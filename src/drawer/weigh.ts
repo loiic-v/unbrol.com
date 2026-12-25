@@ -197,9 +197,12 @@ export function weigh(report: Report, own?: string[]): Weighed {
       : (tools.find(([, pattern]) => pattern.test(name)) ?? files.find(([, pattern]) => pattern.test(path(request.url))));
     const lodging = sort(lodgings, entity?.category);
     const kind = sort(categories, entity?.category) ?? (checked ? lodging : undefined);
-    // Unchecked, a file host keeps everything, and a "utility" company keeps what a page is made of.
+    // Unchecked, a file host keeps everything unless the public list knows the address as a tool's
+    // own, and a "utility" company keeps what a page is made of.
     const stored =
-      !checked && (stores.test(name) || (entity?.category === "utility" && (type === "Image" || type === "Stylesheet")));
+      !checked &&
+      ((stores.test(name) && (!kind || entity?.category === "utility")) ||
+        (entity?.category === "utility" && (type === "Image" || type === "Stylesheet")));
     if (tool) put(tool[0], bytes, maker);
     else if (type === "Media") put("tape", bytes, mine ? undefined : name);
     else if (type === "Font") fonts.push(request);

@@ -353,6 +353,39 @@ test("a live weighing never calls a site's own files brol", async (t) => {
       assert.equal(result.left, 620_000);
     });
   }
+  await t.test("a tool the public list knows by its own address at a file host goes on the pile", () => {
+    // Addresses from the public list, each with the category it gives the company.
+    const tools = [
+      ["Crazy Egg", "analytics", "https://dnn506yrbagrg.cloudfront.net/pages/scripts/0011/2233.js", "Script", 40_000],
+      ["AB Tasty", "analytics", "https://d1447tq2m68ekg.cloudfront.net/tag.js", "Script", 60_000],
+      ["Freshdesk", "customer-success", "https://d36mpcpuzc4ztk.cloudfront.net/widget.js", "Script", 70_000],
+      ["Smartsupp", "customer-success", "https://smartsupp-widget-161959.c.cdn77.org/built/widget.js", "Script", 50_000],
+      ["The Trade Desk", "ad", "https://d1eoo1tco6rr5e.cloudfront.net/up_loader.js", "Script", 20_000],
+      ["Sumo", "marketing", "https://sumo.b-cdn.net/api/load.js", "Script", 30_000],
+      ["Facebook", "social", "https://fbcdn-photos-e-a.akamaihd.net/face.jpg", "Image", 90_000],
+      ["Wistia", "video", "https://embedwistia-a.akamaihd.net/player.js", "Script", 110_000],
+    ];
+    // The site's own files on the same hosts, as the list names those hosts or not at all.
+    const kept = [
+      ["Amazon CloudFront", "utility", "https://d111111abcdef8.cloudfront.net/photo.jpg", "Image", 400_000],
+      ["Amazon CloudFront", "utility", "https://d111111abcdef8.cloudfront.net/shop.js", "Script", 80_000],
+      ["Akamai", "cdn", "https://shop-a.akamaihd.net/photo.jpg", "Image", 300_000],
+      ["Datacamp", "utility", "https://1234567890.rsc.cdn77.org/photo.jpg", "Image", 200_000],
+      [undefined, undefined, "https://shop.b-cdn.net/photo.jpg", "Image", 100_000],
+      [undefined, undefined, "https://shop.b-cdn.net/shop.js", "Script", 10_000],
+    ];
+    const files = [
+      ...own("shop.be", [["/", 10_000, "Document"]]),
+      ...[...tools, ...kept].map(([entity, , url, resourceType, transferSize]) => ({ url, transferSize, resourceType, entity })),
+    ];
+    const entities = [
+      { name: "shop.be", isFirstParty: true },
+      ...new Map([...tools, ...kept].filter(([name]) => name).map(([name, category]) => [name, { name, category }])).values(),
+    ];
+    const result = weigh(report(files, {}, entities));
+    assert.deepEqual(pileOf(result), { cards: 100_000, phone: 120_000, flyers: 50_000, pigeon: 90_000, tape: 110_000 });
+    assert.equal(result.left, 1_100_000);
+  });
   await t.test("a utility company we cannot place keeps its pictures and styles, and its script is a borrowed tool", () => {
     const files = [
       ...own("shop.be", [["/", 10_000, "Document"]]),

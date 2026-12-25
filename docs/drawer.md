@@ -24,7 +24,7 @@ A tool is recognised by the host name its file comes from, never by a word in th
 For the 3 examples I read each report and listed the site's other domains by hand (`--own` below). A live weighing has no such list, so it leaves with the site anything it cannot be sure of:
 
 - files from the site's host or delivery network (Wix, Shopify, Framer, a CDN), which are often the site itself;
-- files kept at a picture or file host that the public list calls "utility": imgix, Firebase Storage, Google Cloud Storage, Fastly, CDN77, Akamai and others named in [weigh.ts](../src/drawer/weigh.ts);
+- files kept at a picture or file host that the public list calls "utility": imgix, Firebase Storage, Google Cloud Storage, Fastly, CDN77, Akamai and others named in [weigh.ts](../src/drawer/weigh.ts). A tool the public list knows by its own address at such a host, such as Crazy Egg or Freshdesk on CloudFront, still goes on the pile;
 - pictures and style sheets from any other "utility" company. Its scripts still count as borrowed tools;
 - files from a company that Lighthouse's public list does not know, which may be the site's second domain;
 - payment forms (Stripe, PayPal, Adyen, Mollie, Klarna, Checkout.com), maps and the check that lets a person through a form (reCAPTCHA, hCaptcha, Turnstile), which a visitor asked for or needs.
