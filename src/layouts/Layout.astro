@@ -5,10 +5,22 @@ import { description, organization, tagline } from "../data/content";
 
 interface Props {
   missing?: boolean;
+  /** Path of a page other than the homepage, with its own title and description. */
+  path?: string;
+  title?: string;
+  description?: string;
+  /** The photograph of Brussels opens the homepage and the 404 page only. */
+  scenery?: boolean;
 }
-const { missing = false } = Astro.props;
-
-const title = `UNBRØL – ${tagline} Independent web studio in Brussels`;
+const home = `UNBRØL – ${tagline} Independent web studio in Brussels`;
+const {
+  missing = false,
+  path = "/",
+  title = home,
+  description: summary = description,
+  scenery = true,
+} = Astro.props;
+const address = new URL(path, Astro.site).href;
 const shareImage = new URL("/images/share.jpg", Astro.site).href;
 const shareAlt = "A concrete Ø, crossed by a yellow line, floats above the rooftops of Brussels.";
 
@@ -21,16 +33,16 @@ const preview = process.env.CF_PAGES === "1" && process.env.CF_PAGES_BRANCH !== 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{missing ? "Page not found – UNBRØL" : title}</title>
-    {!missing && <meta name="description" content={description} />}
+    {!missing && <meta name="description" content={summary} />}
     <meta name="theme-color" content="#f6f6f3" />
     {!missing && (
       <>
-        <link rel="canonical" href={Astro.site} />
+        <link rel="canonical" href={address} />
         <meta property="og:type" content="website" />
         <meta property="og:site_name" content="UNBRØL" />
-        <meta property="og:url" content={Astro.site} />
+        <meta property="og:url" content={address} />
         <meta property="og:title" content={title} />
-        <meta property="og:description" content={description} />
+        <meta property="og:description" content={summary} />
         <meta property="og:image" content={shareImage} />
         <meta property="og:image:type" content="image/jpeg" />
         <meta property="og:image:width" content="1200" />
@@ -38,7 +50,7 @@ const preview = process.env.CF_PAGES === "1" && process.env.CF_PAGES_BRANCH !== 
         <meta property="og:image:alt" content={shareAlt} />
         <meta name="twitter:card" content="summary_large_image" />
         <meta name="twitter:title" content={title} />
-        <meta name="twitter:description" content={description} />
+        <meta name="twitter:description" content={summary} />
         <meta name="twitter:image" content={shareImage} />
         <meta name="twitter:image:alt" content={shareAlt} />
       </>
@@ -46,10 +58,10 @@ const preview = process.env.CF_PAGES === "1" && process.env.CF_PAGES_BRANCH !== 
     {(preview || missing) && <meta name="robots" content="noindex" />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preload" href="/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/images/brussels.webp" as="image" fetchpriority="high" />
-    {!missing && (
+    {scenery && <link rel="preload" href="/images/brussels.webp" as="image" fetchpriority="high" />}
+    {scenery && !missing && <link rel="preload" href="/images/sky.webp" as="image" />}
+    {!missing && path === "/" && (
       <>
-        <link rel="preload" href="/images/sky.webp" as="image" />
         <script
           type="application/ld+json"
           is:inline

@@ -1,0 +1,83 @@
+{
+ "tool": "ImageGen",
+ "status": "No generated picture yet. The page shows the Poly Haven scan named in `scan` for each kind until a generated picture replaces it.",
+ "replace": "Generate 1 picture per kind with its `prompt`, cut the white background to transparency, save it as <kind>.png (tape.png, frame.png and so on) in 1 folder, then run: node design/drawer/assets.mjs <folder>. The script writes the same file names, so no code changes. A kind without a new picture keeps its scan if the Blender renders are in the same folder.",
+ "gain": "high: the scan looks like a 3D model at this size. medium: fine as it is, a photograph would be richer. low: already reads as a photograph.",
+ "objects": {
+  "tape": {
+   "scan": "Television_01",
+   "gain": "low",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a 1970s television in a wood case, its screen dark. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "frame": {
+   "scan": "fancy_picture_frame_01",
+   "gain": "high",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a small landscape painting in a heavy gilded frame far too large for it. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "battery": {
+   "scan": "vintage_suitcase",
+   "gain": "medium",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: 2 worn leather suitcases, 1 standing and 1 lying against it, closed and strapped. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "flyers": {
+   "scan": "standing_chalkboard_01",
+   "gain": "low",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a folding pavement sign of the kind cafes put on the pavement, its board blank. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "letter": {
+   "scan": "book_encyclopedia_set_01",
+   "gain": "medium",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a row of identical cloth-bound encyclopedia volumes standing upright, spines blank. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "hexkey": {
+   "scan": "adjustable_wrench",
+   "gain": "high",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a large steel adjustable wrench standing upright on its handle. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "tin": {
+   "scan": "garden_gnome",
+   "gain": "high",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a painted plaster garden gnome with chipped paint, standing, facing the camera. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "die": {
+   "scan": "dartboard",
+   "gain": "medium",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a worn cork dartboard with its wire spider and 3 darts, none in the centre. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "cards": {
+   "scan": "measuring_tape_01",
+   "gain": "medium",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a steel tape measure with a hand's length of blade pulled out. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "key": {
+   "scan": "mousetrap",
+   "gain": "high",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a wooden spring mousetrap, set, with nothing on it. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "pigeon": {
+   "scan": "vintage_binocular",
+   "gain": "low",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a pair of old black binoculars standing on their large lenses. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "strip": {
+   "scan": "metal_toolbox",
+   "gain": "low",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a dented metal toolbox, closed, with a folding handle. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "camera": {
+   "scan": "security_camera_01",
+   "gain": "low",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a wall-mounted security camera on its bracket, pointing down to the right. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "phone": {
+   "scan": "Megaphone_01",
+   "gain": "medium",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: a hand-held megaphone with a pistol grip, its horn towards the right. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  },
+  "rosette": {
+   "scan": "brass_goblets",
+   "gain": "high",
+   "prompt": "Isolated cut-out studio photograph in the manner of Belgian surrealist painting, for the independent Belgian web studio UNBROL. ONE ordinary object made strange by being shown plainly and alone: 3 small brass trophy cups of different heights in a row, unengraved. Seen at eye level, slightly from the left, the whole object inside the frame with 6 percent of space around it. Hard key light from the upper left with a soft fill, crisp edges, every scratch and fingerprint visible. Deep blacks, long tonal range, visible fine grain silver gelatin print. Entirely neutral grayscale. Perfectly flat pure #ffffff white background edge to edge for cutting out. No table, no floor, no cast shadow, no text, no letters, no brand, no watermark, no border, no people, no color."
+  }
+ }
+}

@@ -4,8 +4,10 @@ import Icon from "./Icon.astro";
 interface Props {
   // Set to "/" outside the homepage, where the sections live.
   home?: string;
+  // Set to "#contact" on a page that carries the contact form itself.
+  contact?: string;
 }
-const { home = "" } = Astro.props;
+const { home = "", contact = `${home}#contact` } = Astro.props;
 ---
 
 <header>
@@ -19,7 +21,7 @@ const { home = "" } = Astro.props;
     <a href={`${home}#studio`}>Studio</a>
     <a href={`${home}#services`}>Services</a>
   </nav>
-  <a class="contact" href={`${home}#contact`}>
+  <a class="contact" href={contact}>
     Contact <Icon name="down" />
   </a>
 </header>

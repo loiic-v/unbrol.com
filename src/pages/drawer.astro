@@ -1,0 +1,137 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+import sites from "../drawer/sites.json";
+import { kinds, seconds, weight } from "../drawer/sums";
+import type { Kind } from "../drawer/weigh";
+import "../drawer/drawer.css";
+
+const first = sites.find((site) => site.id === "news")!;
+const budget = 200;
+---
+
+<Layout
+  path="/drawer/"
+  title="The brol drawer – see what your website makes a phone wait for – UNBRØL"
+  description="Type a site’s address and see what sits on it: trackers, banners, video nobody asked for, code that never runs. Take each one off by hand and count the seconds a phone gets back."
+  scenery={false}
+>
+  <script is:inline>
+    document.documentElement.classList.add("js");
+  </script>
+  <Navigation home="/" contact="#contact" />
+  <main id="content">
+    <section class="drawer" aria-labelledby="drawer-title">
+      <div class="lead">
+        <h1 id="drawer-title">What is sitting on your site?</h1>
+        <p class="readout">
+          <b>{seconds(first.total)}</b>
+          <span>before a phone has all of {first.owner}. {weight(first.total)}.</span>
+        </p>
+        <p class="unit">Seconds are the download alone, at 1.6 Mbit/s.</p>
+        <div class="after" hidden>
+          <a class="ask" href="#contact" data-subject="What is sitting on our site?">Send us yours</a>
+          <button type="button" class="again">Pile it all back</button>
+        </div>
+      </div>
+
+      <form class="address" novalidate>
+        <label for="address">A site’s address</label>
+        <div class="field">
+          <input
+            id="address"
+            name="address"
+            inputmode="url"
+            autocomplete="url"
+            autocapitalize="none"
+            spellcheck="false"
+            enterkeyhint="go"
+            placeholder="yourshop.be"
+            aria-describedby="address-note"
+          />
+          <button type="submit">Weigh it</button>
+        </div>
+        <p class="note" id="address-note" role="status"></p>
+        <p class="measured">
+          Or take one we weighed:
+          <button type="button" data-site="news">a news site</button>,
+          <button type="button" data-site="shop">an electronics shop</button>,
+          <button type="button" data-site="holiday">a holiday site</button>
+        </p>
+      </form>
+
+      <div class="tableau">
+        <div class="label" aria-hidden="true">
+          <p class="hint">Pick a thing to read its label. Then drag it off the name.</p>
+        </div>
+        <div class="stage">
+          <div class="name" aria-hidden="true"></div>
+          <div class="things" role="group" aria-label="What is sitting on the site"></div>
+        </div>
+      </div>
+
+      <ul class="plain">
+        {
+          first.things.map((thing) => (
+            <li>
+              {kinds[thing.kind as Kind].means}: {seconds(thing.bytes)}, {weight(thing.bytes)}.
+            </li>
+          ))
+        }
+      </ul>
+      <p class="live" aria-live="polite"></p>
+    </section>
+
+    <section class="method" aria-labelledby="method-title">
+      <h2 id="method-title">How we weigh</h2>
+      <div>
+        <p>
+          Lighthouse opens the page the way a phone does on a first visit, and clicks nothing. We sort every file it
+          downloads. What a site needs stays. The rest goes on the pile.
+        </p>
+        <p>
+          The seconds count the download and nothing else, at the 1.6 Mbit/s of slow 4G. A real phone also waits
+          for the connection and for the page to draw.
+        </p>
+        <p>
+          The lighter figure is a subtraction. Nobody rebuilt these pages. We weighed the 3 examples on 25 December
+          2026 and keep their names to ourselves.
+        </p>
+        <p>
+          To weigh an address of your own, your browser sends its domain name to Microlink Labs in Murcia, Spain,
+          which also sees your IP address: it needs both to open the page and answer. Nothing is sent until you press
+          "Weigh it". Microlink keeps request logs for 15 days, partly with companies in the United States. Its
+          <a href="https://microlink.io/privacy" rel="noopener">privacy page</a> says more. We receive nothing. To ask
+          a question or object, <a href="#contact">write to us</a>, and you can complain to the
+          <a href="https://www.dataprotectionauthority.be/citizen/actions/lodge-a-complaint" rel="noopener"
+            >Belgian Data Protection Authority</a
+          >.
+        </p>
+        <p class="own">This page weighs under {budget} kB with its pictures: 1 second on the same phone.</p>
+      </div>
+    </section>
+    <Footer />
+  </main>
+</Layout>
+
+<script>
+  import { mountDrawer } from "../drawer/stage";
+  const drawer = document.querySelector<HTMLElement>(".drawer");
+  if (drawer) mountDrawer(drawer);
+
+  // The page weighs itself: what this visit really downloaded from us, pictures included.
+  addEventListener("load", () =>
+    setTimeout(() => {
+      const own = document.querySelector(".own");
+      const entries = [...performance.getEntriesByType("navigation"), ...performance.getEntriesByType("resource")];
+      const bytes = entries.reduce((sum, entry) => sum + (entry as PerformanceResourceTiming).transferSize, 0);
+      // From the cache nothing travels, and the sentence written at build time stays.
+      if (!own || bytes < 20_000) return;
+      const wait = (bytes * 8) / 1.6e6;
+      own.textContent = `This visit, the page sent you ${Math.round(bytes / 1000)} kB with its pictures: ${
+        wait < 1.5 ? "1 second" : `${Math.round(wait)} seconds`
+      } on the same phone.`;
+    }, 2500),
+  );
+</script>

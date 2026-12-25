@@ -1,0 +1,484 @@
+/* The brol drawer. A site's name in the wordmark's type, pressed flat by what sits on it. */
+.drawer {
+  --quiet: #454545;
+  display: grid;
+  grid-template:
+    "lead label form" auto
+    "stage stage stage" minmax(24rem, 1fr)
+    / minmax(0, 1.2fr) minmax(0, 1fr) minmax(17rem, 0.95fr);
+  column-gap: var(--pad);
+  min-height: calc(100svh - 4.6rem);
+  letter-spacing: -0.02em;
+}
+.lead {
+  grid-area: lead;
+  padding-block: clamp(1rem, 1.6vw, 2rem) 1rem;
+}
+.drawer h1 {
+  margin: 0 0 0.45em;
+  font: clamp(1.75rem, 2.7vw, 3.4rem)/1.02 var(--book);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.readout {
+  font-size: clamp(1.06rem, 1.25vw, 1.5rem);
+  line-height: 1.3;
+  max-width: 26em;
+  text-wrap: balance;
+}
+.readout span {
+  display: block;
+  min-height: 2.6em;
+}
+.readout b {
+  display: block;
+  font: clamp(2.3rem, 4.4vw, 5.2rem)/0.95 var(--display);
+  letter-spacing: -0.055em;
+  margin-bottom: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.unit {
+  margin-top: 0.45rem;
+  font-size: 1rem;
+  color: var(--quiet);
+}
+/* The verdict's buttons keep their room, so the stage does not move when they arrive. */
+.after {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.4rem;
+  margin-top: 0.7rem;
+}
+.after[hidden] {
+  visibility: hidden;
+}
+.again[hidden] {
+  display: none;
+}
+.ask,
+.again,
+.take,
+.address button[type="submit"] {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.ask {
+  padding: 0 1.1em;
+  background: var(--volt);
+  color: black;
+}
+.ask:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.again,
+.measured button {
+  padding: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  letter-spacing: inherit;
+}
+.again:hover,
+.measured button:hover {
+  background: var(--volt);
+}
+
+/* The label and the stage travel together. On a wide screen they are 2 cells of the page's grid. */
+.tableau {
+  display: contents;
+}
+/* The museum label of the thing under the pointer. */
+.label {
+  grid-area: label;
+  align-self: start;
+  padding-block: clamp(1rem, 1.6vw, 2rem) 1rem;
+  max-width: 27em;
+}
+.hint {
+  font-size: 1rem;
+  color: var(--quiet);
+}
+.label .not {
+  font: clamp(1.5rem, 2.15vw, 2.7rem)/1.05 var(--book);
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.label .means {
+  margin-top: 0.5em;
+  font-size: clamp(1.06rem, 1.2vw, 1.4rem);
+  font-weight: 500;
+}
+.label .line {
+  font: clamp(1.1rem, 1.3vw, 1.55rem)/1.25 var(--book);
+  text-wrap: pretty;
+}
+.label .foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.3em;
+}
+.label .cost {
+  font-size: 1rem;
+  color: var(--quiet);
+}
+.take {
+  display: none;
+  flex: none;
+  padding: 0 1.1em;
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.address {
+  grid-area: form;
+  padding-block: clamp(1rem, 1.6vw, 2rem) 1rem;
+  font-size: 1rem;
+}
+.address label {
+  display: block;
+  font-weight: 500;
+}
+.field {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.3rem;
+}
+.address input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0.4em 0;
+  border: 0;
+  border-bottom: 1px solid var(--ink);
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 1.15rem;
+}
+.address ::placeholder {
+  color: #6a6a6a;
+  opacity: 1;
+}
+.address button[type="submit"] {
+  padding: 0 1.1em;
+  background: var(--ink);
+  color: var(--paper);
+  white-space: nowrap;
+}
+.address button[type="submit"]:hover {
+  background: var(--volt);
+  color: black;
+}
+.address button[aria-disabled="true"] {
+  cursor: wait;
+}
+.note:empty {
+  display: none;
+}
+.note {
+  margin-top: 0.6rem;
+  font: 1.12rem/1.25 var(--book);
+  text-wrap: pretty;
+}
+.measured {
+  margin-top: 0.6rem;
+}
+/* Inline buttons, but still 24 pixels high for a finger. */
+.measured button {
+  min-height: 24px;
+}
+
+.stage {
+  grid-area: stage;
+  position: relative;
+  margin-inline: calc(-1 * var(--pad));
+  /* Things leave through the floor. Above and beside, a held thing may go anywhere. */
+  clip-path: inset(-100vh 0 0 0);
+  overflow-x: clip;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.name {
+  position: absolute;
+  inset: auto 0 0;
+  transform-origin: 50% 100%;
+  will-change: transform;
+  font-family: var(--display);
+  line-height: 0.77;
+  letter-spacing: -0.045em;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.name span {
+  display: block;
+  width: max-content;
+}
+.things {
+  position: absolute;
+  inset: 0;
+}
+.thing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0;
+  border-radius: 2px;
+  touch-action: pan-y;
+  cursor: grab;
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A narrow thing still offers a finger its 44 pixels. */
+.thing::before {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  translate: -50% -50%;
+}
+.thing img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.thing.held {
+  cursor: grabbing;
+  z-index: 2;
+}
+.thing.off {
+  pointer-events: none;
+}
+.thing.gone {
+  display: none;
+}
+/* Not yet dropped: unseen, but it can already take the keyboard focus. */
+.thing.waiting {
+  opacity: 0;
+  pointer-events: none;
+}
+.thing:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 9px var(--volt);
+  z-index: 1;
+}
+
+/* While the scale works, a line of signal runs along the foot of the name. */
+.weighing::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 5px;
+  background: var(--volt);
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .weighing::after {
+    animation: sweep 2.4s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+}
+@keyframes sweep {
+  0% {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  50% {
+    transform: scaleX(1);
+    transform-origin: 0 50%;
+  }
+  50.01% {
+    transform-origin: 100% 50%;
+  }
+  100% {
+    transform: scaleX(0);
+    transform-origin: 100% 50%;
+  }
+}
+
+/* Without JavaScript the pile is a list. */
+.plain {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0 0 2rem 1.2em;
+  font: 1.15rem/1.4 var(--book);
+}
+.js .plain {
+  display: none;
+}
+html:not(.js) .tableau,
+html:not(.js) .address {
+  display: none;
+}
+html:not(.js) .drawer {
+  display: block;
+  min-height: 0;
+}
+.live {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.method {
+  display: grid;
+  grid-template-columns: 26% auto;
+  padding-block: 5.7vw;
+  border-top: var(--line);
+  align-items: baseline;
+}
+.method h2 {
+  font:
+    500 clamp(1.05rem, 1.4vw, 2rem)/1.2 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.03em;
+}
+.method p {
+  max-width: 31em;
+  font: clamp(1.25rem, 1.85vw, 3rem)/1.2 var(--book);
+  letter-spacing: -0.016em;
+  text-wrap: pretty;
+}
+.method p + p {
+  margin-top: 0.8em;
+}
+.method a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.16em;
+}
+.method a:hover {
+  background: var(--volt);
+}
+.method .own {
+  font:
+    500 clamp(1.05rem, 1.3vw, 1.8rem)/1.3 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.method .own::before {
+  content: "";
+  display: inline-block;
+  width: 0.62em;
+  height: 0.62em;
+  margin-right: 0.55em;
+  border-radius: 50%;
+  background: var(--volt);
+  outline: 1px solid var(--ink);
+}
+
+@media (max-width: 64rem) {
+  .drawer {
+    grid-template:
+      "lead form" auto
+      "tableau tableau" 1fr
+      / minmax(0, 1.1fr) minmax(16rem, 1fr);
+  }
+  .tableau {
+    grid-area: tableau;
+    display: grid;
+    grid-template: auto minmax(24rem, 1fr) / minmax(0, 1fr);
+  }
+  .tableau > * {
+    grid-area: auto;
+  }
+  /* The label follows the pile down the page: a thing picked low on a short screen still shows it. */
+  .label {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    min-height: 9.5rem;
+    padding-top: 0;
+    max-width: none;
+    /* Its paper reaches the edges of the page, like the stage it slides over. */
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+    background: var(--paper);
+  }
+  .label > * {
+    max-width: 34rem;
+  }
+}
+@media (max-width: 40rem) {
+  .drawer {
+    grid-template:
+      "lead" auto
+      "tableau" 1fr
+      "form" auto
+      / minmax(0, 1fr);
+    min-height: 0;
+  }
+  .tableau {
+    grid-template-rows: auto auto;
+  }
+  .lead {
+    padding-bottom: 0.6rem;
+  }
+  .drawer h1 {
+    margin-bottom: 0.3em;
+  }
+  .readout b {
+    font-size: clamp(2.3rem, 12.5vw, 3.2rem);
+  }
+  .stage {
+    height: max(21rem, 100svh - 27.5rem);
+  }
+  .address {
+    padding-block: 1.4rem 2.2rem;
+  }
+  .after[hidden] {
+    display: none;
+  }
+  /* The label keeps its place above the stage, so nothing jumps when a thing is tapped. */
+  .label {
+    min-height: 9.6rem;
+    padding-block: 0.6rem 0;
+    border-top: var(--line);
+  }
+  .label .not {
+    font-size: 1.5rem;
+  }
+  .label .means {
+    margin-top: 0.25em;
+  }
+  .method {
+    grid-template-columns: 1fr;
+    gap: 1.2rem;
+    padding-block: 2.65rem;
+  }
+}
+/* On a short screen the label that follows the pile must leave room to see it. */
+@media (max-width: 64rem) and (max-height: 34rem) {
+  .label {
+    min-height: 0;
+    padding-block: 0.4rem;
+  }
+  .label .not {
+    font-size: 1.2rem;
+  }
+  .label .line,
+  .label .means {
+    margin-top: 0;
+    font-size: 1rem;
+  }
+}
+/* A finger reads the label first, so the label carries the button. */
+@media (hover: none) {
+  .take {
+    display: inline-flex;
+  }
+}
