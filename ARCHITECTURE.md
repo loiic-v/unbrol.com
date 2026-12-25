@@ -14,9 +14,9 @@ Shared links show [share.jpg](public/images/share.jpg), a 1200 × 630 crop of th
 
 [drawer.astro](src/pages/drawer.astro) is the page at `/drawer/`. It piles 15 kinds of brol on a site's name and counts the seconds a phone waits for them. [stage.ts](src/drawer/stage.ts) runs the pile, [sums.ts](src/drawer/sums.ts) holds the captions and the arithmetic, and [weigh.ts](src/drawer/weigh.ts) sorts a Lighthouse report into the 15 kinds.
 
-The 3 sites offered on the page were measured ahead and stored without their names in [sites.json](src/drawer/sites.json). A visitor's own address goes from the browser to [Microlink](https://microlink.io/), which runs Lighthouse and answers the browser. No server of ours takes part.
+The 3 sites offered on the page were measured ahead and stored without their names in [sites.json](src/drawer/sites.json). A visitor's own address goes from the browser to [Microlink](https://microlink.io/), which runs Lighthouse and answers the browser. No server of ours takes part. A live weighing leaves with the site anything it cannot be sure of, such as files from the site's host.
 
-The page has a 200 kB budget for a first visit. `npm test` builds the site and fails above it. [Layout.astro](src/layouts/Layout.astro) takes the page's own path, title and description, and skips the hero image preloads when `scenery` is false.
+The page has a 200 kB budget for a first visit. `npm test` builds the site and fails above it. The same run opens the page in a headless Chromium with the scale mocked. [Layout.astro](src/layouts/Layout.astro) takes the page's own path, title and description, and skips the hero image preloads when `scenery` is false.
 
 [The drawer notes](docs/drawer.md) cover the method, the measurement services I compared, what leaves the browser and the failure lines. [design/drawer/](design/drawer/README.md) holds the picture pipeline and the credits.
 

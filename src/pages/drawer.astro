@@ -31,13 +31,9 @@ const budget = 200;
         </p>
         <p class="unit">Seconds are the download alone, at 1.6 Mbit/s.</p>
         <div class="after" hidden>
-          <a class="send" href="#contact" data-subject="What is sitting on our site?">Send us yours</a>
+          <a class="ask" href="#contact" data-subject="What is sitting on our site?">Send us yours</a>
           <button type="button" class="again">Pile it all back</button>
         </div>
-      </div>
-
-      <div class="label" aria-hidden="true">
-        <p class="hint">Pick a thing to read its label. Then drag it off the name.</p>
       </div>
 
       <form class="address" novalidate>
@@ -52,10 +48,11 @@ const budget = 200;
             spellcheck="false"
             enterkeyhint="go"
             placeholder="yourshop.be"
-            aria-describedby="address-note address-privacy"
+            aria-describedby="address-note"
           />
           <button type="submit">Weigh it</button>
         </div>
+        <p class="clock" aria-hidden="true" hidden></p>
         <p class="note" id="address-note" role="status"></p>
         <p class="measured">
           Or take one we weighed:
@@ -63,15 +60,16 @@ const budget = 200;
           <button type="button" data-site="shop">an electronics shop</button>,
           <button type="button" data-site="holiday">a holiday site</button>
         </p>
-        <p class="privacy" id="address-privacy">
-          Weighing sends the domain name to <a href="https://microlink.io/privacy" rel="noopener">Microlink</a>
-          in Spain, which opens the page with Lighthouse and sees your IP address. We keep nothing.
-        </p>
       </form>
 
-      <div class="stage">
-        <div class="name" aria-hidden="true"></div>
-        <div class="things" role="group" aria-label="What is sitting on the site"></div>
+      <div class="tableau">
+        <div class="label" aria-hidden="true">
+          <p class="hint">Pick a thing to read its label. Then drag it off the name.</p>
+        </div>
+        <div class="stage">
+          <div class="name" aria-hidden="true"></div>
+          <div class="things" role="group" aria-label="What is sitting on the site"></div>
+        </div>
       </div>
 
       <ul class="plain">
@@ -100,6 +98,13 @@ const budget = 200;
         <p>
           The lighter figure is a subtraction. Nobody rebuilt these pages. We weighed the 3 examples on 25 December
           2026 and keep their names to ourselves.
+        </p>
+        <p>
+          To weigh an address of your own, your browser sends its domain name to Microlink Labs in Murcia, Spain,
+          which also sees your IP address: it needs both to open the page and answer. It keeps request logs for 15
+          days, partly with companies in the United States. Its
+          <a href="https://microlink.io/privacy" rel="noopener">privacy page</a> says more. We receive nothing. Any
+          question: <a href="#contact">write to us</a>.
         </p>
         <p class="own">This page weighs under {budget} kB with its pictures: 1 second on the same phone.</p>
       </div>

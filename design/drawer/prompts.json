@@ -1,6 +1,6 @@
 {
  "tool": "ImageGen",
- "status": "Not generated. ImageGen is unavailable until 26 December 2026, 23:25. The page shows the Poly Haven scans named in `scan`.",
+ "status": "No generated picture yet. The page shows the Poly Haven scan named in `scan` for each kind until a generated picture replaces it.",
  "replace": "Generate 1 picture per kind with its `prompt`, cut the white background to transparency, save it as <kind>.png (tape.png, frame.png and so on) in 1 folder, then run: node design/drawer/assets.mjs <folder>. The script writes the same file names, so no code changes. A kind without a new picture keeps its scan if the Blender renders are in the same folder.",
  "gain": "high: the scan looks like a 3D model at this size. medium: fine as it is, a photograph would be richer. low: already reads as a photograph.",
  "objects": {

@@ -1,0 +1,281 @@
+// The drawer in a real browser, with the scale replaced by answers written here.
+// `npm test` builds the site first; this file serves dist/ and lets nothing else out.
+//
+// It needs a Chromium: CHROME_PATH, or `npx playwright-core install chromium`.
+// DRAWER_ENGINE=webkit or firefox runs the same checks in those engines.
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { existsSync, readFileSync, statSync } from "node:fs";
+import { homedir } from "node:os";
+import { extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
+import * as playwright from "playwright-core";
+
+const dist = fileURLToPath(new URL("../dist/", import.meta.url));
+const engine = process.env.DRAWER_ENGINE ?? "chromium";
+const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".avif": "image/avif", ".webp": "image/webp", ".woff2": "font/woff2", ".svg": "image/svg+xml" };
+
+let server;
+let browser;
+let origin;
+
+before(async () => {
+  server = createServer((request, response) => {
+    let file = join(dist, normalize(decodeURIComponent(new URL(request.url, "http://x").pathname)));
+    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
+    if (!file.startsWith(dist) || !existsSync(file)) return response.writeHead(404).end();
+    response.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
+  });
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  origin = `http://127.0.0.1:${server.address().port}`;
+  const found = [process.env.CHROME_PATH, join(homedir(), ".local/bin/chrome-for-testing"), playwright.chromium.executablePath()];
+  const executablePath = engine === "chromium" ? found.find((path) => path && existsSync(path)) : undefined;
+  if (engine === "chromium" && !executablePath) {
+    throw new Error("No Chromium for the browser test. Set CHROME_PATH or run: npx playwright-core install chromium");
+  }
+  browser = await playwright[engine].launch({ executablePath });
+});
+after(async () => {
+  await browser?.close();
+  server?.close();
+});
+
+const file = (url, transferSize, resourceType, entity) => ({ url, transferSize, resourceType, entity });
+const answer = (items) => ({
+  status: 200,
+  body: {
+    status: "success",
+    data: {
+      insights: {
+        lighthouse: {
+          entities: [
+            { name: "yourshop.be", isFirstParty: true },
+            { name: "Ads <img src=x onerror=alert(1)>", category: "ad" },
+            { name: "Tags Ltd", category: "tag-manager" },
+          ],
+          audits: { "network-requests": { details: { items } } },
+        },
+      },
+    },
+  },
+});
+// 800 kB: 4 seconds on the page's phone. Half of it is ads.
+const shop = answer([
+  file("https://yourshop.be/", 200_000, "Document", "yourshop.be"),
+  file("https://ads.example/a.js", 400_000, "Script", "Ads <img src=x onerror=alert(1)>"),
+  file("https://tags.example/t.js", 200_000, "Script", "Tags Ltd"),
+]);
+
+/** Opens the drawer. `scale` answers each weighing; everything outside the site is cut off. */
+async function open({ scale = () => shop, viewport = { width: 1440, height: 900 }, touch = false, lose = "" } = {}) {
+  const context = await browser.newContext({ viewport, hasTouch: touch, reducedMotion: "reduce" });
+  const page = await context.newPage();
+  const asked = [];
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("dialog", (dialog) => errors.push(`dialog: ${dialog.message()}`) && dialog.dismiss());
+  await page.route("**/*", async (route) => {
+    const url = route.request().url();
+    if (url.startsWith("https://api.microlink.io/")) {
+      asked.push(new URL(url).searchParams.get("url"));
+      const { status, body, wait = 400 } = scale(asked.length);
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      return route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
+    }
+    if (!url.startsWith(origin) || (lose && url.includes(lose))) return route.abort();
+    return route.continue();
+  });
+  // A thing can be taken once it has landed on the name.
+  const landed = () => page.waitForFunction(() => document.querySelectorAll(".thing").length > 0 && !document.querySelector(".thing.waiting"));
+  await page.goto(`${origin}/drawer/`);
+  await landed();
+  const read = () =>
+    page.evaluate(() => ({
+      figure: document.querySelector(".readout b").textContent,
+      rest: document.querySelector(".readout span").textContent,
+      name: [...document.querySelectorAll(".name span")].map((row) => row.textContent).join(" "),
+      things: document.querySelectorAll(".thing:not(.off)").length,
+      label: document.querySelector(".label").innerText.trim().replace(/\s+/g, " "),
+      note: document.querySelector(".note").textContent,
+      clock: document.querySelector(".clock").hidden ? "" : document.querySelector(".clock").textContent,
+      locked: document.querySelector('.address button[type="submit"]').disabled,
+      after: !document.querySelector(".after").hidden,
+      again: !document.querySelector(".again").hidden,
+    }));
+  const weigh = async (address) => {
+    await page.fill("#address", address);
+    await page.press("#address", "Enter");
+  };
+  const settled = async () => {
+    await page.waitForFunction(() => !document.querySelector('.address button[type="submit"]').disabled);
+    await page.waitForFunction(() => !document.querySelector(".thing.waiting"));
+  };
+  return { page, context, asked, errors, read, weigh, settled, landed };
+}
+
+test("the drawer in a browser", async (t) => {
+  await t.test("on load: the news site, its 77 seconds and the 1 instruction", async () => {
+    const { context, read, errors } = await open();
+    const seen = await read();
+    assert.equal(seen.figure, "77 seconds");
+    assert.equal(seen.name, "A BIG NEWS SITE");
+    assert.equal(seen.things, 10);
+    assert.equal(seen.label, "Pick a thing to read its label. Then drag it off the name.");
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  await t.test("an example button changes the site, and Enter takes a thing off", async () => {
+    const { page, context, read, landed } = await open();
+    await page.click('[data-site="shop"]');
+    await landed();
+    let seen = await read();
+    assert.equal(seen.figure, "15 seconds");
+    assert.equal(seen.name, "A BIG ELECTRONICS SHOP");
+    await page.focus(".thing");
+    assert.match((await read()).label, /^(This is|These are) not .+\. .+ \d+ seconds?\. .+ in \d+ files?\./);
+    await page.keyboard.press("Enter");
+    seen = await read();
+    assert.equal(seen.things, 12);
+    assert.equal(seen.figure, "12 seconds");
+    assert.match(await page.textContent(".live"), /removed\. 12 seconds left\./);
+    await context.close();
+  });
+
+  await t.test("typing changes nothing, and 1 weighing is asked however often it is pressed", async () => {
+    const { page, context, asked, errors, read, settled } = await open();
+    await page.fill("#address", "https://www.YourShop.be/cart?token=1#pay");
+    let seen = await read();
+    assert.deepEqual([seen.name, seen.figure], ["A BIG NEWS SITE", "77 seconds"]);
+    for (let press = 0; press < 4; press++) await page.press("#address", "Enter");
+    await page.click('.address button[type="submit"]', { force: true });
+    // While the scale works the stage keeps the site it shows: never a name over another site's figures.
+    seen = await read();
+    assert.deepEqual([seen.name, seen.figure, seen.things], ["A BIG NEWS SITE", "77 seconds", 10]);
+    assert.match(seen.clock, /^\d+ seconds? so far\. A test phone is opening yourshop\.be/);
+    assert.equal(seen.locked, true);
+    await settled();
+    seen = await read();
+    assert.deepEqual(asked, ["https://www.yourshop.be/"]);
+    assert.deepEqual([seen.name, seen.figure, seen.things], ["YOURSHOP .BE", "4 seconds", 2]);
+    assert.equal(seen.rest, "before a phone has all of yourshop.be. 800 kB.");
+    assert.equal(seen.clock, "");
+    // A company name from the report is never written into the page as markup.
+    assert.equal(await page.locator(".drawer img[src='x']").count(), 0);
+    assert.deepEqual(errors, []);
+    await context.close();
+  });
+
+  await t.test("a weighing that fails shows No weight, its reason and no figure", async () => {
+    const { context, read, weigh, settled } = await open({
+      scale: () => ({ status: 408, body: { status: "fail", code: "EBRWSRTIMEOUT" } }),
+    });
+    await weigh("yourshop.be");
+    await settled();
+    const seen = await read();
+    assert.equal(seen.figure, "No weight");
+    assert.equal(seen.rest, "for yourshop.be, and we will not invent one.");
+    assert.match(seen.note, /^The scale gave up on yourshop\.be after \d+ seconds?\./);
+    assert.deepEqual([seen.name, seen.things, seen.after, seen.again], ["YOURSHOP .BE", 0, true, false]);
+    await context.close();
+  });
+
+  await t.test("the page never hangs: lost code and answers that are no report end in a reason", async () => {
+    const cases = [
+      [{ lose: "/_astro/measure" }, /^The scale did not answer\./],
+      [{ scale: () => ({ status: 200, body: null }) }, /^The scale did not answer\./],
+      [{ scale: () => answer([null]) }, /did not open for the test phone/],
+      [{ scale: () => answer({}) }, /did not open for the test phone/],
+      [{ scale: () => ({ status: 429, body: { status: "fail", code: "ECONCURRENCY" } }) }, /^The scale is busy/],
+    ];
+    for (const [options, reason] of cases) {
+      const { page, context, read, weigh, settled } = await open(options);
+      await weigh("yourshop.be");
+      await settled();
+      const seen = await read();
+      assert.equal(seen.figure, "No weight");
+      assert.match(seen.note, reason);
+      // The examples still answer afterwards.
+      await page.click('[data-site="holiday"]');
+      assert.equal((await read()).figure, "28 seconds");
+      await context.close();
+    }
+  });
+
+  await t.test("a light site gains no second, and the verdict says so", async () => {
+    const light = answer([
+      file("https://yourshop.be/", 20_000, "Document", "yourshop.be"),
+      file("https://tags.example/t.js", 30_000, "Script", "Tags Ltd"),
+    ]);
+    const { page, context, read, weigh, settled } = await open({ scale: () => light });
+    await weigh("yourshop.be");
+    await settled();
+    await page.focus(".thing");
+    await page.keyboard.press("Enter");
+    let seen = await read();
+    assert.equal(seen.figure, "under 1 second");
+    assert.equal(seen.rest, "either way. Yourshop.be, minus the brol: 20 kB instead of 50 kB.");
+    // A bare name has nothing to pick. The instruction comes back with the pile.
+    assert.equal(seen.label, "");
+    await page.click(".again");
+    // The thing falls back past the pointer, and Firefox counts that as pointing at it.
+    await page.mouse.move(2, 2);
+    await page.waitForFunction(() => !document.querySelector(".label .take"));
+    seen = await read();
+    assert.deepEqual([seen.things, seen.label], [1, "Pick a thing to read its label. Then drag it off the name."]);
+    await context.close();
+  });
+
+  await t.test("an address the scale must not get is refused in the page", async () => {
+    const { page, context, asked, read, weigh } = await open();
+    await weigh("router.home.arpa");
+    assert.match((await read()).note, /^That is not an address customers can open\./);
+    assert.equal(await page.getAttribute("#address", "aria-invalid"), "true");
+    assert.deepEqual(asked, []);
+    await page.fill("#address", "r");
+    assert.equal(await page.getAttribute("#address", "aria-invalid"), null);
+    await context.close();
+  });
+
+  await t.test("at 200% zoom the label stays in view with the thing it describes", async () => {
+    const { page, context, read } = await open({ viewport: { width: 720, height: 450 } });
+    await page.focus(".thing");
+    const box = await page.evaluate(() => {
+      const label = document.querySelector(".label").getBoundingClientRect();
+      const thing = document.activeElement.getBoundingClientRect();
+      const stage = document.querySelector(".stage").getBoundingClientRect();
+      return { top: label.top, bottom: label.bottom, thingTop: thing.top, thingBottom: thing.bottom, thingHeight: thing.height, height: innerHeight, stage: [stage.width, stage.height], width: innerWidth };
+    });
+    assert.ok(box.stage[0] >= box.width - 1 && box.stage[1] >= 300, `stage of ${box.stage}`);
+    assert.ok(box.thingHeight >= 44, `a thing ${box.thingHeight} px high`);
+    assert.match((await read()).label, /^(This is|These are) not /);
+    assert.ok(box.top >= 0 && box.bottom <= box.height, `label at ${box.top}–${box.bottom} of ${box.height}`);
+    assert.ok(box.thingBottom > box.bottom && box.thingTop < box.height, "the focused thing is on screen under the label");
+    await context.close();
+  });
+
+  await t.test("a finger that starts on a thing can still scroll the page", async (t) => {
+    const { page, context } = await open({ viewport: { width: 390, height: 844 }, touch: true });
+    // The swipe must start on a thing, so wait until the pile has stopped moving.
+    const still = await page.waitForFunction(() => {
+      const rect = document.querySelector(".thing:not(.off)").getBoundingClientRect();
+      const now = { x: Math.round(rect.x + rect.width / 2), y: Math.round(rect.y + rect.height / 2) };
+      const same = window.__last && window.__last.x === now.x && window.__last.y === now.y;
+      window.__last = now;
+      return same && document.elementFromPoint(now.x, now.y)?.closest(".thing") ? now : false;
+    }, null, { polling: 150 });
+    const point = await still.jsonValue();
+    if (engine !== "chromium") {
+      // Only Chromium can be sent a real swipe. Elsewhere the rule that allows it is read.
+      assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".thing")).touchAction), "pan-y");
+      await context.close();
+      return t.diagnostic("swipe not sent in this engine");
+    }
+    const session = await context.newCDPSession(page);
+    await session.send("Input.synthesizeScrollGesture", { ...point, yDistance: -300, gestureSourceType: "touch", speed: 1200 });
+    assert.ok((await page.evaluate(() => scrollY)) > 100, "the page did not scroll");
+    assert.equal(await page.evaluate(() => document.querySelectorAll(".thing:not(.off)").length), 10);
+    await context.close();
+  });
+});

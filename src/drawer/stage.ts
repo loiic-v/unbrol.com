@@ -3,8 +3,8 @@
 // the keyboard and a screen reader all act on the same element.
 import sites from "./sites.json";
 import sprites from "./sprites.json";
-import { carried, kinds, pile, readAddress, rows, scale, seconds, wait, weight, type Site } from "./sums";
-import type { Failure } from "./measure";
+import { carried, kinds, pieces, pile, readAddress, rows, scale, seconds, wait, weight, type Site } from "./sums";
+import type { Failure, measure } from "./measure";
 import type { Kind, Thing } from "./weigh";
 
 type Mode = "wait" | "drop" | "rest" | "held" | "fall" | "gone";
@@ -43,6 +43,7 @@ const excuses: Record<Failure, (host: string, waited: number) => string> = {
   slow: (host, waited) =>
     `The scale gave up on ${host} after ${waited} seconds. That is a result too. Send us the address and we will weigh it by hand.`,
   closed: () => "The scale is closed for today: 5 weighings a day per connection. The 3 we weighed ourselves are still open.",
+  busy: () => "The scale is busy: too many weighings at once from this connection. Try again in a minute.",
   refused: (host) => `${host} did not open for the test phone. Some sites turn robots away. Send us the address instead.`,
   silent: () => "The scale did not answer. If a blocker stopped the request, it did its job.",
 };
@@ -56,12 +57,13 @@ export function mountDrawer(section: HTMLElement) {
   const figure = $(".readout b");
   const rest = $(".readout span");
   const after = $(".after");
-  const send = $<HTMLAnchorElement>(".send");
+  const send = $<HTMLAnchorElement>(".ask");
   const again = $<HTMLButtonElement>(".again");
   const form = $<HTMLFormElement>("form");
   const input = $<HTMLInputElement>("input");
   const submit = $<HTMLButtonElement>('button[type="submit"]');
   const note = $(".note");
+  const clock = $(".clock");
   const live = $(".live");
   const hint = label.innerHTML;
   const still = matchMedia("(prefers-reduced-motion: reduce)");
@@ -102,7 +104,9 @@ export function mountDrawer(section: HTMLElement) {
     const room = width - pad * 2;
     pen.font = '100px "Archivo Black", Arial, sans-serif';
     let best: { rows: { text: string; size: number }[]; height: number; miss: number } | null = null;
-    for (let count = 1; count <= 4; count++) {
+    // A name in many pieces has too many ways to be split in 3 or 4 rows to try them all.
+    const most = pieces(text).parts.length > 20 ? 2 : 4;
+    for (let count = 1; count <= most; count++) {
       const split = rows(text, count)[0];
       if (!split) break;
       const fit = split.map((row) => (room / pen.measureText(row).width) * 100);
@@ -132,7 +136,6 @@ export function mountDrawer(section: HTMLElement) {
 
   /** The name is pressed down by what is piled on it, and never rises through the pile. */
   function goal() {
-    if (weighing) return still.matches ? 1 : 0.9 + 0.07 * Math.sin(time * 2.6);
     let all = 0;
     let on = 0;
     let top = 0;
@@ -253,7 +256,9 @@ export function mountDrawer(section: HTMLElement) {
     const done = site.things.length > 0 && gone.size === site.things.length;
     figure.textContent = seconds(bytes);
     if (done) {
-      rest.textContent = `instead of ${Math.round(wait(site.total))}. ${who[0].toUpperCase()}${who.slice(1)}, minus the brol: ${weight(site.left)} instead of ${weight(site.total)}.`;
+      // Under 1 second with or without the pile: a light site gains megabytes, not seconds.
+      const same = seconds(bytes) === seconds(site.total);
+      rest.textContent = `${same ? "either way" : `instead of ${Math.round(wait(site.total))}`}. ${who[0].toUpperCase()}${who.slice(1)}, minus the brol: ${weight(site.left)} instead of ${weight(site.total)}.`;
     } else if (!site.things.length) {
       rest.textContent = `for all of ${who}, ${weight(bytes)}. Nothing in the drawer. We have nothing to sell you.`;
     } else if (gone.size) {
@@ -311,9 +316,7 @@ export function mountDrawer(section: HTMLElement) {
     host = as;
     gone = new Set();
     orphan = false;
-    weighing = 0;
-    stage.classList.remove("weighing");
-    show(-1);
+    held = null;
     const order = site.things.map((_, i) => i).sort((a, b) => site.things[b].bytes - site.things[a].bytes);
     box.replaceChildren();
     bodies = site.things.map((thing, i) => {
@@ -336,60 +339,77 @@ export function mountDrawer(section: HTMLElement) {
     });
     word = { text: "", height: 0, squash: still.matches ? flat : 1, v: 0 };
     time = 0;
+    // The hint needs the things to exist: with nothing to pick it stays empty.
+    show(-1);
     layout();
     count();
     wake();
   }
 
-  /** While the scale works: the bare name, a line of signal and the seconds going by. */
+  /**
+   * While the scale works, the stage keeps the site it shows: a name never stands over
+   * another site's figures. Only the line under the field counts the seconds going by.
+   */
   function weighNow(target: { host: string; url: string }) {
     const began = performance.now();
     const elapsed = () => Math.max(1, Math.round((performance.now() - began) / 1000));
-    host = target.host;
-    site = { id: "yours", owner: target.host, total: 0, left: 0, requests: 0, things: [] };
-    gone = new Set();
-    bodies.forEach((body) => sweep(body));
-    show(-1);
-    after.hidden = true;
     note.textContent = "";
+    // 1 weighing at a time: a browser sends nothing through a disabled button, Enter included.
     submit.disabled = true;
     input.readOnly = true;
-    stage.classList.add("weighing");
-    word.text = "";
-    layout();
+    form.classList.add("weighing");
     const tick = () => {
       const s = elapsed();
-      figure.textContent = `${s} ${s === 1 ? "second" : "seconds"}`;
-      rest.textContent = `so far. A test phone is opening ${target.host} and we count every file. A visitor would be waiting too.`;
+      clock.textContent = `${s} ${s === 1 ? "second" : "seconds"} so far. A test phone is opening ${target.host} and we count every file. A visitor would be waiting too.`;
     };
     tick();
+    clock.hidden = false;
     weighing = window.setInterval(tick, 1000);
-    say(`Weighing ${target.host}. This takes up to a minute.`);
-    wake();
-    // On a phone the address field sits under the stage: bring the stage back into view.
-    if (stage.getBoundingClientRect().top < 0) {
-      section.scrollIntoView({ block: "start", behavior: still.matches ? "auto" : "smooth" });
-    }
-    import("./measure").then(({ measure }) => measure(target.url)).then((result) => {
+    say(`Weighing ${target.host}. This takes up to a minute. The page stays as it is until then.`);
+    const answer = (result: Awaited<ReturnType<typeof measure>>) => {
       clearInterval(weighing);
       weighing = 0;
-      stage.classList.remove("weighing");
+      form.classList.remove("weighing");
+      clock.hidden = true;
+      clock.textContent = "";
       submit.disabled = false;
       input.readOnly = false;
+      // A keyboard user may be on a thing of the pile that is about to leave.
+      const inPile = box.contains(document.activeElement);
       if (result.ok) {
+        again.hidden = false;
         start({ ...result.weighed, id: "yours", owner: target.host }, target.host);
+        if (inPile) bodies[0]?.button.focus();
         note.textContent = `Weighed just now: ${target.host} as a phone gets it on a first visit, with nothing clicked.`;
         say(`${target.host}: ${figure.textContent} ${rest.textContent}`);
+        // On a phone the address field sits under the stage: bring the result into view.
+        if (stage.getBoundingClientRect().top < 0) {
+          section.scrollIntoView({ block: "start", behavior: still.matches ? "auto" : "smooth" });
+        }
       } else {
+        // The name comes with what we know of it: no weight.
+        host = target.host;
+        site = { id: "yours", owner: target.host, total: 0, left: 0, requests: 0, things: [] };
+        gone = new Set();
+        bodies.forEach((body) => sweep(body));
+        show(-1);
+        word.text = "";
+        layout();
         figure.textContent = "No weight";
         rest.textContent = `for ${target.host}, and we will not invent one.`;
         note.textContent = excuses[result.failure](target.host, elapsed());
         send.dataset.subject = `What is sitting on ${target.host}?`;
         after.hidden = false;
         again.hidden = true;
+        if (inPile) send.focus();
         wake();
       }
-    });
+    };
+    // The weighing code is fetched on demand. If it cannot be, that is a scale that did not answer.
+    import("./measure")
+      .then(({ measure }) => measure(target.url))
+      .catch(() => ({ ok: false, failure: "silent" }) as const)
+      .then(answer);
   }
   /** Sweeps a thing off without counting it: the site it sat on is leaving the stage. */
   function sweep(body: Body) {
@@ -419,7 +439,7 @@ export function mountDrawer(section: HTMLElement) {
     last = now;
     time += dt;
     const target = goal();
-    let busy = weighing > 0 && !still.matches;
+    let busy = false;
     if (still.matches) word.squash = target;
     else {
       word.v += (170 * (target - word.squash) - 13 * word.v) * dt;
@@ -580,32 +600,29 @@ export function mountDrawer(section: HTMLElement) {
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    if (submit.disabled) return;
     const target = readAddress(input.value);
     if (!target) {
       note.textContent = "That is not an address customers can open. Try yourshop.be.";
+      input.setAttribute("aria-invalid", "true");
       input.focus();
       return;
     }
-    again.hidden = false;
     weighNow(target);
   });
   form.addEventListener("click", (event) => {
     const pick = (event.target as HTMLElement).closest<HTMLElement>("[data-site]");
-    if (!pick || submit.disabled) return;
-    note.textContent = "";
-    input.value = "";
+    if (!pick) return;
+    // A weighing in progress keeps its address and its line. The example only changes the stage.
+    if (!weighing) {
+      note.textContent = "";
+      input.value = "";
+      input.removeAttribute("aria-invalid");
+    }
     again.hidden = false;
     start(examples.find((example) => example.id === pick.dataset.site)!);
   });
-  // The name follows the typing, before anything is sent anywhere.
-  input.addEventListener("input", () => {
-    if (submit.disabled) return;
-    const typed = readAddress(input.value)?.host ?? input.value.trim();
-    word.text = (typed || title()).toUpperCase().slice(0, 40);
-    layout();
-    wake();
-  });
+  // Typing changes nothing on the stage: the name there belongs to the figures beside it.
+  input.addEventListener("input", () => input.removeAttribute("aria-invalid"));
 
   new ResizeObserver(() => {
     if (stage.clientWidth === width && stage.clientHeight === height) return;

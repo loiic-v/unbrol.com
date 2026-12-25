@@ -15,6 +15,6 @@ Run `npm run build` to generate `dist/` and `npm run preview` to serve it locall
 
 [The brol drawer](https://unbrol.com/drawer/) weighs what sits on a website and counts the seconds a phone waits for it. [Its notes](docs/drawer.md) explain the method.
 
-Run `npm test` with Node 24 or later. It builds the site first.
+Run `npm test` with Node 24 or later. It builds the site first, then opens the drawer in a headless Chromium: set `CHROME_PATH`, or run `npx playwright-core install chromium` once.
 
 See [Architecture](ARCHITECTURE.md) for the animation, page content and branch previews.

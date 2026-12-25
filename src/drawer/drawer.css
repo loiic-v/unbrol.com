@@ -56,7 +56,7 @@
 .again[hidden] {
   display: none;
 }
-.send,
+.ask,
 .again,
 .take,
 .address button[type="submit"] {
@@ -67,12 +67,12 @@
   font-weight: 500;
   letter-spacing: -0.02em;
 }
-.send {
+.ask {
   padding: 0 1.1em;
   background: var(--volt);
   color: black;
 }
-.send:hover {
+.ask:hover {
   background: var(--ink);
   color: var(--paper);
 }
@@ -88,6 +88,10 @@
   background: var(--volt);
 }
 
+/* The label and the stage travel together. On a wide screen they are 2 cells of the page's grid. */
+.tableau {
+  display: contents;
+}
 /* The museum label of the thing under the pointer. */
 .label {
   grid-area: label;
@@ -142,6 +146,7 @@
   font-weight: 500;
 }
 .field {
+  position: relative;
   display: flex;
   gap: 0.6rem;
   margin-top: 0.3rem;
@@ -179,22 +184,21 @@
 .note:empty {
   display: none;
 }
-.note {
+.note,
+.clock {
   margin-top: 0.6rem;
   font: 1.12rem/1.25 var(--book);
   text-wrap: pretty;
 }
+.clock {
+  font-variant-numeric: tabular-nums;
+}
 .measured {
   margin-top: 0.6rem;
 }
-.privacy {
-  margin-top: 0.5rem;
-  color: var(--quiet);
-  text-wrap: pretty;
-}
-.privacy a {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+/* Inline buttons, but still 24 pixels high for a finger. */
+.measured button {
+  min-height: 24px;
 }
 
 .stage {
@@ -274,17 +278,17 @@
   z-index: 1;
 }
 
-/* While the scale works, a line of signal runs along the foot of the name. */
-.weighing::after {
+/* While the scale works, a line of signal runs under the address. The stage stays as it is. */
+.weighing .field::after {
   content: "";
   position: absolute;
-  inset: auto 0 0;
-  height: 5px;
+  inset: auto 0 -5px;
+  height: 4px;
   background: var(--volt);
   transform-origin: 0 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .weighing::after {
+  .weighing .field::after {
     animation: sweep 2.4s cubic-bezier(0.6, 0, 0.3, 1) infinite;
   }
 }
@@ -316,8 +320,7 @@
 .js .plain {
   display: none;
 }
-html:not(.js) .stage,
-html:not(.js) .label,
+html:not(.js) .tableau,
 html:not(.js) .address {
   display: none;
 }
@@ -357,6 +360,14 @@ html:not(.js) .drawer {
 .method p + p {
   margin-top: 0.8em;
 }
+.method a {
+  text-decoration: underline;
+  text-decoration-thickness: 0.05em;
+  text-underline-offset: 0.16em;
+}
+.method a:hover {
+  background: var(--volt);
+}
 .method .own {
   font:
     500 clamp(1.05rem, 1.3vw, 1.8rem)/1.3 "Helvetica Neue",
@@ -379,25 +390,45 @@ html:not(.js) .drawer {
   .drawer {
     grid-template:
       "lead form" auto
-      "label label" auto
-      "stage stage" minmax(24rem, 1fr)
+      "tableau tableau" 1fr
       / minmax(0, 1.1fr) minmax(16rem, 1fr);
   }
+  .tableau {
+    grid-area: tableau;
+    display: grid;
+    grid-template: auto minmax(24rem, 1fr) / minmax(0, 1fr);
+  }
+  .tableau > * {
+    grid-area: auto;
+  }
+  /* The label follows the pile down the page: a thing picked low on a short screen still shows it. */
   .label {
+    position: sticky;
+    top: 0;
+    z-index: 3;
     min-height: 9.5rem;
     padding-top: 0;
-    max-width: 34em;
+    max-width: none;
+    /* Its paper reaches the edges of the page, like the stage it slides over. */
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+    background: var(--paper);
+  }
+  .label > * {
+    max-width: 34rem;
   }
 }
 @media (max-width: 40rem) {
   .drawer {
     grid-template:
       "lead" auto
-      "label" auto
-      "stage" minmax(21rem, 1fr)
+      "tableau" 1fr
       "form" auto
       / minmax(0, 1fr);
     min-height: 0;
+  }
+  .tableau {
+    grid-template-rows: auto auto;
   }
   .lead {
     padding-bottom: 0.6rem;
@@ -433,6 +464,21 @@ html:not(.js) .drawer {
     grid-template-columns: 1fr;
     gap: 1.2rem;
     padding-block: 2.65rem;
+  }
+}
+/* On a short screen the label that follows the pile must leave room to see it. */
+@media (max-width: 64rem) and (max-height: 34rem) {
+  .label {
+    min-height: 0;
+    padding-block: 0.4rem;
+  }
+  .label .not {
+    font-size: 1.2rem;
+  }
+  .label .line,
+  .label .means {
+    margin-top: 0;
+    font-size: 1rem;
   }
 }
 /* A finger reads the label first, so the label carries the button. */

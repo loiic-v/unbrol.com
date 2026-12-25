@@ -8,6 +8,8 @@ export type Failure =
   | "slow"
   /** The free quota of this connection is used up for today. */
   | "closed"
+  /** Too many weighings at once from this connection. Quota is left. */
+  | "busy"
   /** The page did not open for the test phone. */
   | "refused"
   /** No answer at all: offline, or a blocker stopped the request. */
@@ -35,31 +37,42 @@ export function request(url: string) {
 }
 
 type Fetcher = (url: string, init: { signal: AbortSignal }) => Promise<Response>;
+type Result = { ok: true; weighed: Weighed } | { ok: false; failure: Failure };
+
+const fail = (failure: Failure): Result => ({ ok: false, failure });
+const field = (value: unknown, key: string): unknown =>
+  value !== null && typeof value === "object" && Object.hasOwn(value, key) ? (value as Record<string, unknown>)[key] : undefined;
 
 /** Never throws, and never returns a number it did not measure. */
-export async function measure(
-  url: string,
-  fetcher: Fetcher = fetch,
-  patience = 60_000,
-): Promise<{ ok: true; weighed: Weighed } | { ok: false; failure: Failure }> {
-  let response: Response;
-  let body: { status?: string; code?: string; data?: { insights?: { lighthouse?: Report } } };
+export async function measure(url: string, fetcher: Fetcher = fetch, patience = 60_000): Promise<Result> {
+  const signal = AbortSignal.timeout(patience);
+  // Whatever goes wrong in here, the answer is a reason and not a figure.
   try {
-    response = await fetcher(request(url), { signal: AbortSignal.timeout(patience) });
-    body = await response.json();
-  } catch (error) {
-    const timedOut = error instanceof DOMException && error.name === "TimeoutError";
-    return { ok: false, failure: timedOut ? "slow" : "silent" };
+    const response = await fetcher(request(url), { signal });
+    let body: unknown;
+    try {
+      body = await response.json();
+    } catch {
+      // Not the service's own answer: a proxy, a blocker, or our patience running out.
+      if (signal.aborted) return fail("slow");
+    }
+    const code = field(body, "code");
+    const said = typeof code === "string" ? code : "";
+    // The service answers 429 for the daily quota and for too many runs at once.
+    if (response.status === 429) return fail(said === "ERATE" ? "closed" : "busy");
+    if (response.status === 408 || /TIMEOUT/.test(said)) return fail("slow");
+    if (body === undefined || body === null) return fail("silent");
+    const report = field(field(field(body, "data"), "insights"), "lighthouse");
+    if (!response.ok || field(body, "status") !== "success" || !field(report, "audits")) return fail("refused");
+    const weighed = weigh(report as Report);
+    // A report without a single download is a page that never opened.
+    if (!weighed.total) return fail("refused");
+    // Anything under 2 kB is too small to pick up, and stays with the site.
+    const things = weighed.things.filter((thing) => thing.bytes >= 2000);
+    const kept = things.reduce((sum, thing) => sum + thing.bytes, 0);
+    return { ok: true, weighed: { ...weighed, things, left: weighed.total - kept } };
+  } catch {
+    // Safari and Firefox reject a timed-out request with an AbortError, so the signal is asked.
+    return fail(signal.aborted ? "slow" : "silent");
   }
-  if (response.status === 429) return { ok: false, failure: "closed" };
-  if (response.status === 408 || /TIMEOUT/.test(body.code ?? "")) return { ok: false, failure: "slow" };
-  const report = body.data?.insights?.lighthouse;
-  if (!response.ok || body.status !== "success" || !report?.audits) return { ok: false, failure: "refused" };
-  const weighed = weigh(report);
-  // A report without a single download is a page that never opened.
-  if (!weighed.total) return { ok: false, failure: "refused" };
-  // Anything under 2 kB is too small to pick up, and stays with the site.
-  const things = weighed.things.filter((thing) => thing.bytes >= 2000);
-  const kept = things.reduce((sum, thing) => sum + thing.bytes, 0);
-  return { ok: true, weighed: { ...weighed, things, left: weighed.total - kept } };
 }

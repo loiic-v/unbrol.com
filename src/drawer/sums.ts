@@ -121,6 +121,27 @@ export const scale = (bytes: number, heaviest: number, floor = 0.3) =>
 export const carried = (site: Weighed, gone: Set<Kind>) =>
   site.total - site.things.reduce((sum, thing) => sum + (gone.has(thing.kind) ? thing.bytes : 0), 0);
 
+// Names that only exist on a private network, and public names that point back into one.
+const privateNames =
+  /(^|\.)(local|localdomain|localhost|internal|intranet|private|lan|home|corp|test|example|invalid|onion|arpa|nip\.io|sslip\.io|xip\.io|localtest\.me|lvh\.me)$/;
+
+/** A name with accents travels as xn--. The visitor reads it the way they typed it. */
+function readable(typed: string, name: string) {
+  if (!name.includes("xn--")) return name;
+  const written = typed
+    .replace(/^[a-z][a-z\d+.-]*:\/\//i, "")
+    .split(/[/?#]/)[0]
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/\.$/, "");
+  if (!/^[\p{L}\p{M}\p{N}.-]+$/u.test(written)) return name;
+  try {
+    return new URL(`https://${written}`).hostname.replace(/\.$/, "") === name ? written : name;
+  } catch {
+    return name;
+  }
+}
+
 /**
  * Reads a typed address. Returns the name to show and the page to weigh, or null for
  * what a public scale must never be sent: other protocols, ports, credentials, IP
@@ -128,19 +149,23 @@ export const carried = (site: Weighed, gone: Set<Kind>) =>
  */
 export function readAddress(text: string): { host: string; url: string } | null {
   const typed = text.trim();
-  if (!typed) return null;
+  // No address is that long, and nothing longer is read at all.
+  if (!typed || typed.length > 2000) return null;
   let url: URL;
   try {
     url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`);
   } catch {
     return null;
   }
-  const name = url.hostname.toLowerCase();
+  const name = url.hostname.toLowerCase().replace(/\.$/, "");
   if (!/^https?:$/.test(url.protocol) || url.port || url.username || url.password) return null;
-  if (!/^([a-z\d-]+\.)+[a-z]{2,}$/.test(name)) return null;
-  if (/\.(local|internal|localhost|lan|home|corp|test|example|invalid|onion)$/.test(name)) return null;
+  // A domain name holds 253 characters at most, in labels of 63 that do not start or end with a hyphen.
+  // The ending is a word, or xn-- for a non-Latin one such as .рф. That leaves out IP addresses.
+  if (name.length > 253) return null;
+  if (!/^([a-z\d]([a-z\d-]{0,61}[a-z\d])?\.)+([a-z]{2,63}|xn--[a-z\d-]{1,59})$/.test(name)) return null;
+  if (privateNames.test(name)) return null;
   // Only the domain travels: a path or a query string can hold something personal.
-  return { host: name.replace(/^www\./, ""), url: `https://${name}/` };
+  return { host: readable(typed, name).replace(/^www\./, ""), url: `https://${name}/` };
 }
 
 /** Piles boxes into columns the way things settle in a drawer: each on the lowest column. */
