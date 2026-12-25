@@ -1,0 +1,253 @@
+{
+ "megaphone_01": {
+  "kind": "object",
+  "w": 460,
+  "h": 394,
+  "hang": 0.226
+ },
+ "television_01": {
+  "kind": "object",
+  "w": 460,
+  "h": 323,
+  "hang": 0.876
+ },
+ "adjustable_wrench": {
+  "kind": "object",
+  "w": 126,
+  "h": 460,
+  "hang": 0.548
+ },
+ "barrier": {
+  "kind": "block",
+  "w": 400,
+  "h": 242,
+  "hang": 0.207
+ },
+ "beam": {
+  "kind": "block",
+  "w": 207,
+  "h": 400,
+  "hang": 0.314
+ },
+ "book_encyclopedia_set_01": {
+  "kind": "object",
+  "w": 460,
+  "h": 225,
+  "hang": 0.902
+ },
+ "boulder_01": {
+  "kind": "stone",
+  "w": 252,
+  "h": 360,
+  "hang": 0.444
+ },
+ "boulder_01_b": {
+  "kind": "stone",
+  "w": 314,
+  "h": 360,
+  "hang": 0.634
+ },
+ "brass_goblets": {
+  "kind": "object",
+  "w": 460,
+  "h": 313,
+  "hang": 0.835
+ },
+ "cat": {
+  "kind": "block",
+  "w": 259,
+  "h": 400,
+  "hang": 0.541
+ },
+ "cube_a": {
+  "kind": "block",
+  "w": 378,
+  "h": 400,
+  "hang": 0.365
+ },
+ "cube_b": {
+  "kind": "block",
+  "w": 400,
+  "h": 364,
+  "hang": 0.415
+ },
+ "cube_c": {
+  "kind": "block",
+  "w": 400,
+  "h": 390,
+  "hang": 0.4
+ },
+ "cyl": {
+  "kind": "block",
+  "w": 259,
+  "h": 400,
+  "hang": 0.502
+ },
+ "dartboard": {
+  "kind": "object",
+  "w": 444,
+  "h": 460,
+  "hang": 0.511
+ },
+ "drum": {
+  "kind": "block",
+  "w": 400,
+  "h": 399,
+  "hang": 0.482
+ },
+ "fancy_picture_frame_01": {
+  "kind": "object",
+  "w": 460,
+  "h": 389,
+  "hang": 0.97
+ },
+ "garden_gnome": {
+  "kind": "object",
+  "w": 195,
+  "h": 460,
+  "hang": 0.559
+ },
+ "measuring_tape_01": {
+  "kind": "object",
+  "w": 460,
+  "h": 358,
+  "hang": 0.713
+ },
+ "metal_toolbox": {
+  "kind": "object",
+  "w": 460,
+  "h": 330,
+  "hang": 0.887
+ },
+ "moon_rock_01": {
+  "kind": "stone",
+  "w": 360,
+  "h": 191,
+  "hang": 0.356
+ },
+ "moon_rock_02": {
+  "kind": "stone",
+  "w": 352,
+  "h": 360,
+  "hang": 0.634
+ },
+ "moon_rock_03": {
+  "kind": "stone",
+  "w": 360,
+  "h": 279,
+  "hang": 0.608
+ },
+ "moon_rock_04": {
+  "kind": "stone",
+  "w": 249,
+  "h": 360,
+  "hang": 0.835
+ },
+ "moon_rock_05": {
+  "kind": "stone",
+  "w": 319,
+  "h": 360,
+  "hang": 0.574
+ },
+ "mousetrap": {
+  "kind": "object",
+  "w": 460,
+  "h": 141,
+  "hang": 0.328
+ },
+ "namaqualand_boulder_02": {
+  "kind": "stone",
+  "w": 360,
+  "h": 177,
+  "hang": 0.2
+ },
+ "namaqualand_boulder_04": {
+  "kind": "stone",
+  "w": 360,
+  "h": 355,
+  "hang": 0.522
+ },
+ "namaqualand_boulder_05": {
+  "kind": "stone",
+  "w": 360,
+  "h": 199,
+  "hang": 0.547
+ },
+ "rock_09": {
+  "kind": "stone",
+  "w": 185,
+  "h": 360,
+  "hang": 0.557
+ },
+ "rock_09_b": {
+  "kind": "stone",
+  "w": 360,
+  "h": 341,
+  "hang": 0.731
+ },
+ "security_camera_01": {
+  "kind": "object",
+  "w": 460,
+  "h": 315,
+  "hang": 0.352
+ },
+ "slab": {
+  "kind": "block",
+  "w": 326,
+  "h": 400,
+  "hang": 0.316
+ },
+ "sphere": {
+  "kind": "block",
+  "w": 400,
+  "h": 400,
+  "hang": 0.5
+ },
+ "standing_chalkboard_01": {
+  "kind": "object",
+  "w": 333,
+  "h": 460,
+  "hang": 0.814
+ },
+ "stone_01": {
+  "kind": "stone",
+  "w": 360,
+  "h": 220,
+  "hang": 0.311
+ },
+ "stone_01_b": {
+  "kind": "stone",
+  "w": 359,
+  "h": 360,
+  "hang": 0.206
+ },
+ "vintage_binocular": {
+  "kind": "object",
+  "w": 460,
+  "h": 181,
+  "hang": 0.522
+ },
+ "vintage_suitcase": {
+  "kind": "object",
+  "w": 460,
+  "h": 194,
+  "hang": 0.767
+ },
+ "ring": {
+  "kind": "ring",
+  "w": 606,
+  "h": 616
+ },
+ "roofs": {
+  "kind": "plate",
+  "w": 2172,
+  "h": 254,
+  "cut": 470,
+  "plate": [
+   2172,
+   724
+  ],
+  "sky": 158,
+  "level": 652
+ }
+}
