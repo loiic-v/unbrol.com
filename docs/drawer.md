@@ -125,7 +125,7 @@ While it measures, the stage shows the visitor's name alone. The pile, the figur
 
 ## The page's own weight
 
-The budget is 200 kB for a first visit, pictures and fonts included: 1 second on the same phone. `npm test` builds the site and fails above it. On the branch preview behind Cloudflare, Lighthouse 13.9.1 measured 137,161 bytes in 15 requests, a performance score of 100 and a largest paint at 1.1 seconds.
+The budget is 200 kB for a first visit, pictures and fonts included: 1 second on the same phone. `npm test` builds the site and fails above it. On the branch preview behind Cloudflare, Lighthouse 13.9.1 measured 137,814 bytes in 15 requests on a phone, a performance score of 100 and a largest paint at 1.1 seconds (commit `1d5b6aa`). Accessibility and best practices score 100. SEO scores 69 there only because previews set `noindex`.
 
 To stay there, the page skips the homepage's 2 hero images, loads each object as an AVIF of 5 to 15 kB with a WebP fallback, and fetches the weighing code only on demand. After each visit it adds up what the browser downloaded and writes the real figure in "How we weigh".
 
