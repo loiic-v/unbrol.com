@@ -56,6 +56,7 @@ export function mountDrawer(section: HTMLElement) {
   const label = $(".label");
   const figure = $(".readout b");
   const rest = $(".readout span");
+  const unit = $(".unit");
   const after = $(".after");
   const send = $<HTMLAnchorElement>(".ask");
   const again = $<HTMLButtonElement>(".again");
@@ -341,6 +342,7 @@ export function mountDrawer(section: HTMLElement) {
         h: 0, column: 0, rank: 0, floor: 0, homeX: 0, due: 0.25 + order.indexOf(i) * 0.13, dx: 0, dy: 0,
       } satisfies Body;
     });
+    unit.style.visibility = "";
     word = { text: "", height: 0, squash: still.matches ? flat : 1, v: 0 };
     time = 0;
     // The hint needs the things to exist: with nothing to pick it stays empty.
@@ -367,6 +369,8 @@ export function mountDrawer(section: HTMLElement) {
     bodies = [];
     show(-1);
     after.hidden = true;
+    // The line about download seconds would be false under a counter of the wait.
+    unit.style.visibility = "hidden";
     note.textContent = "";
     send.dataset.subject = `What is sitting on ${target.host}?`;
     // 1 weighing at a time. The button and the examples say they are off and keep the focus:
@@ -386,13 +390,12 @@ export function mountDrawer(section: HTMLElement) {
     weighing = window.setInterval(tick, 1000);
     say(`Weighing ${target.host}. This takes up to a minute.`);
     wake();
-    // On a phone the address field sits under the stage: bring the name back into view.
-    const reveal = () => {
-      if (stage.getBoundingClientRect().top < 0) {
-        section.scrollIntoView({ block: "start", behavior: still.matches ? "auto" : "smooth" });
-      }
-    };
-    reveal();
+    // On a phone the address field sits under the stage: the press brings the name back into
+    // view. The answer never moves the page: by then the visitor may be reading or writing
+    // elsewhere, and the result is announced instead.
+    if (stage.getBoundingClientRect().top < 0) {
+      section.scrollIntoView({ block: "start", behavior: still.matches ? "auto" : "smooth" });
+    }
     const answer = (result: Awaited<ReturnType<typeof measure>>) => {
       clearInterval(weighing);
       weighing = 0;
@@ -405,8 +408,8 @@ export function mountDrawer(section: HTMLElement) {
         start({ ...result.weighed, id: "yours", owner: target.host }, target.host);
         note.textContent = `Weighed just now: ${target.host} as a phone gets it on a first visit, with nothing clicked.`;
         say(`${target.host}: ${figure.textContent} ${rest.textContent}`);
-        reveal();
       } else {
+        say(`No weight for ${target.host}.`);
         // The name stays with what we know of it: no weight.
         figure.textContent = "No weight";
         rest.textContent = `for ${target.host}, and we will not invent one.`;
@@ -425,6 +428,7 @@ export function mountDrawer(section: HTMLElement) {
   // --- Frames -------------------------------------------------------------------------------
 
   let frame = 0;
+  let moved = false;
   let last = 0;
   let visible = true;
 
@@ -497,6 +501,9 @@ export function mountDrawer(section: HTMLElement) {
     }
     // Nothing moves: the loop sleeps until the visitor does something.
     if (busy && visible) frame = requestAnimationFrame(step);
+    // The pile has settled: the thing that has the keyboard may have risen under the label.
+    else if (moved) uncover();
+    moved = busy;
   }
   function wake() {
     if (frame || !visible) return;
@@ -505,6 +512,25 @@ export function mountDrawer(section: HTMLElement) {
   }
 
   // --- Pointer, keyboard --------------------------------------------------------------------
+
+  let checking = 0;
+  let focused = -1e6;
+  /**
+   * Under 1,024 px the label sticks to the top of the window, and a browser that scrolls to a
+   * focused thing does not know it is there. A thing reached with the keyboard is moved clear of it.
+   */
+  function uncover() {
+    const thing = document.activeElement;
+    if (!(thing instanceof HTMLElement) || !box.contains(thing) || !thing.matches(":focus-visible")) return;
+    if (held || getComputedStyle(label).position !== "sticky") return;
+    const rect = thing.getBoundingClientRect();
+    const roof = label.getBoundingClientRect().bottom + 6;
+    const floor = innerHeight - 6;
+    let by = 0;
+    if (rect.top < roof) by = rect.top - roof;
+    else if (rect.bottom > floor) by = Math.min(rect.bottom - floor, rect.top - roof);
+    if (Math.abs(by) >= 1) scrollBy({ top: by, behavior: "instant" });
+  }
 
   const point = (event: PointerEvent) => {
     const rect = stage.getBoundingClientRect();
@@ -575,7 +601,18 @@ export function mountDrawer(section: HTMLElement) {
   box.addEventListener("pointerout", (event) => {
     if (event.pointerType === "mouse" && !held) show(-1);
   });
-  box.addEventListener("focusin", (event) => show(index(event)));
+  box.addEventListener("focusin", (event) => {
+    show(index(event));
+    // The label has just changed height, and the browser may still be scrolling to the thing.
+    focused = performance.now();
+    requestAnimationFrame(uncover);
+    clearTimeout(checking);
+    checking = window.setTimeout(uncover, 450);
+  });
+  // Only the scroll the browser makes to reach the thing: later, the visitor scrolls where they like.
+  addEventListener("scrollend", () => {
+    if (performance.now() - focused < 700) uncover();
+  });
   box.addEventListener("focusout", () => {
     if (!held && !matchMedia("(hover: none)").matches) show(-1);
   });

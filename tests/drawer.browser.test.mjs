@@ -99,6 +99,10 @@ async function open({ scale = () => shop, viewport = { width: 1440, height: 900 
       label: document.querySelector(".label").innerText.trim().replace(/\s+/g, " "),
       note: document.querySelector(".note").textContent,
       drawn: document.querySelectorAll(".thing").length,
+      unit: getComputedStyle(document.querySelector(".unit")).visibility === "visible",
+      live: document.querySelector(".live").textContent,
+      scroll: Math.round(scrollY),
+      focus: document.activeElement.tagName,
       locked: document.querySelector('.address button[type="submit"]').getAttribute("aria-disabled") === "true",
       after: !document.querySelector(".after").hidden,
       again: !document.querySelector(".again").hidden,
@@ -153,12 +157,15 @@ test("the drawer in a browser", async (t) => {
     // While the scale works: the name alone, and the seconds going by.
     seen = await read();
     assert.deepEqual([seen.name, seen.drawn, seen.locked], ["YOURSHOP .BE", 0, true]);
+    // The counter is the wait, not a download: the line about download seconds steps aside.
+    assert.equal(seen.unit, false);
     assert.match(`${seen.figure} ${seen.rest}`, /^\d+ seconds? so far\. A test phone is opening yourshop\.be/);
     await settled();
     seen = await read();
     assert.deepEqual(asked, ["https://www.yourshop.be/"]);
     assert.deepEqual([seen.name, seen.figure, seen.things], ["YOURSHOP .BE", "4 seconds", 2]);
     assert.equal(seen.rest, "before a phone has all of yourshop.be. 800 kB.");
+    assert.equal(seen.unit, true);
     // A company name from the report is never written into the page as markup.
     assert.equal(await page.locator(".drawer img[src='x']").count(), 0);
     assert.deepEqual(errors, []);
@@ -332,6 +339,102 @@ test("the drawer in a browser", async (t) => {
     assert.match((await read()).label, /^(This is|These are) not /);
     assert.ok(box.top >= 0 && box.bottom <= box.height, `label at ${box.top}–${box.bottom} of ${box.height}`);
     assert.ok(box.thingBottom > box.bottom && box.thingTop < box.height, "the focused thing is on screen under the label");
+    await context.close();
+  });
+
+  await t.test("under 1,024 px the label never covers the thing that has the keyboard", async () => {
+    const tab = engine === "webkit" ? "Alt+Tab" : "Tab";
+    // How many pixels of the focused thing are behind the label or outside the window.
+    const hidden = () => {
+      const thing = document.activeElement;
+      if (!thing.classList.contains("thing")) return null;
+      const rect = thing.getBoundingClientRect();
+      const label = document.querySelector(".label").getBoundingClientRect();
+      const behind = Math.max(0, Math.min(label.bottom, rect.bottom) - Math.max(label.top, rect.top));
+      const outside = rect.height - Math.max(0, Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0));
+      return Math.round(Math.max(behind, outside));
+    };
+    const windows = [
+      [720, 450, "reduce"],
+      [844, 390, "reduce"],
+      [390, 844, "reduce"],
+      [390, 844, "no-preference"],
+    ];
+    for (const [width, height, motion] of windows) {
+      const { page, context } = await open({ viewport: { width, height }, motion });
+      await page.waitForTimeout(motion === "reduce" ? 0 : 2200);
+      await page.focus('.address button[data-site="holiday"]');
+      const seen = [];
+      for (const key of [...Array(10).fill(tab), ...Array(9).fill(`Shift+${tab}`)]) {
+        await page.keyboard.press(key);
+        await page.waitForFunction((read) => new Function(`return (${read})()`)() === 0, hidden.toString(), { timeout: 2500 }).catch(() => {});
+        seen.push(await page.evaluate(hidden));
+      }
+      assert.deepEqual(seen, Array(19).fill(0), `${width} × ${height}, ${motion}: pixels hidden of each focused thing`);
+      await context.close();
+    }
+  });
+
+  await t.test("the answer never moves the page, and says the result instead", async () => {
+    const phone = { width: 390, height: 844 };
+    // Where the field the visitor writes in sits in the window. The note that arrives above it may
+    // take 2 lines where the browser does not hold the reading position: 40 px, never a jump.
+    const field = (page) =>
+      page.evaluate(() => {
+        const rect = document.activeElement.getBoundingClientRect();
+        return { top: Math.round(rect.top), seen: rect.top >= 0 && rect.bottom <= innerHeight };
+      });
+    const same = (before, after) => assert.ok(after.seen && Math.abs(after.top - before.top) <= 40, `the field went from ${before.top} to ${after.top}`);
+    // The visitor scrolls down to the contact form and puts the cursor in the message field.
+    const leave = async (page) => {
+      await page.evaluate(() => {
+        const message = document.querySelector("#contact textarea");
+        message.scrollIntoView({ block: "center", behavior: "instant" });
+        message.focus({ preventScroll: true });
+      });
+      await page.waitForFunction(() => scrollY > 800);
+    };
+    // Off screen the pile waits to fall, so only the unlocked button says the answer is in.
+    const answered = (page) =>
+      page.waitForFunction(() => !document.querySelector('.address button[type="submit"]').hasAttribute("aria-disabled"));
+    // The visitor has gone to write in the contact form while the scale works.
+    let { page, context, read, weigh } = await open({ viewport: phone, scale: () => ({ ...shop, wait: 1500 }) });
+    await weigh("yourshop.be");
+    // The press itself brings the name into view: on a phone the field sits under the stage.
+    const stageTop = await page.evaluate(() => Math.round(document.querySelector(".stage").getBoundingClientRect().top));
+    assert.ok(stageTop >= 0, `the stage starts at ${stageTop}`);
+    await leave(page);
+    assert.ok((await read()).scroll > 800, "the contact form is far below the stage");
+    const away = await field(page);
+    await answered(page);
+    await page.waitForTimeout(300);
+    let seen = await read();
+    assert.equal(seen.focus, "TEXTAREA");
+    same(away, await field(page));
+    assert.equal(seen.live, "yourshop.be: 4 seconds before a phone has all of yourshop.be. 800 kB.");
+    await context.close();
+    // The visitor has stayed: nothing moves either.
+    ({ page, context, read, weigh } = await open({ viewport: phone, scale: () => ({ ...shop, wait: 1500 }) }));
+    await weigh("yourshop.be");
+    await page.waitForTimeout(300);
+    const stayed = (await read()).scroll;
+    await answered(page);
+    await page.waitForTimeout(300);
+    assert.equal((await read()).scroll, stayed);
+    await context.close();
+    // A failure is said too, and leaves the page where it is.
+    ({ page, context, read, weigh } = await open({
+      viewport: phone,
+      scale: () => ({ status: 408, body: { status: "fail", code: "EBRWSRTIMEOUT" }, wait: 1500 }),
+    }));
+    await weigh("yourshop.be");
+    await leave(page);
+    const far = await field(page);
+    await answered(page);
+    await page.waitForTimeout(300);
+    seen = await read();
+    assert.deepEqual([seen.focus, seen.live, seen.unit], ["TEXTAREA", "No weight for yourshop.be.", false]);
+    same(far, await field(page));
     await context.close();
   });
 

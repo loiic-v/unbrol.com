@@ -24,10 +24,12 @@ A tool is recognised by the host name its file comes from, never by a word in th
 For the 3 examples I read each report and listed the site's other domains by hand (`--own` below). A live weighing has no such list, so it leaves with the site anything it cannot be sure of:
 
 - files from the site's host or delivery network (Wix, Shopify, Framer, a CDN), which are often the site itself;
+- files kept at a picture or file host that the public list calls "utility": imgix, Firebase Storage, Google Cloud Storage, Fastly, CDN77, Akamai and others named in [weigh.ts](../src/drawer/weigh.ts);
+- pictures and style sheets from any other "utility" company. Its scripts still count as borrowed tools;
 - files from a company that Lighthouse's public list does not know, which may be the site's second domain;
-- payment forms and maps, which a visitor asked for.
+- payment forms (Stripe, PayPal, Adyen, Mollie, Klarna, Checkout.com), maps and the check that lets a person through a form (reCAPTCHA, hCaptcha, Turnstile), which a visitor asked for or needs.
 
-A live figure therefore tends to count less brol than my 3 examples do, never more. The raw reports of the 3 examples are not kept, so I could not sort them again after the host-name patterns changed. Their figures are those of 25 December 2026.
+A live figure therefore tends to count less brol than my 3 examples do. The list of file hosts is mine and cannot be complete: a host missing from it can still put a site's own script on the pile. The raw reports of the 3 examples are not kept, so I could not sort them again after the host-name patterns changed. Their figures are those of 25 December 2026.
 
 [sites.json](../src/drawer/sites.json) holds the 3 measured sites without their names. I ran Lighthouse 13.9.1 on 25 December 2026, 3 mobile loads per site, and kept the median load. To measure another one:
 
@@ -83,7 +85,7 @@ Microlink, because it is the only real measurement that needs no account, no key
 
 [readAddress](../src/drawer/sums.ts) keeps the host name and sends `https://<host>/` only: no path, no query, no fragment. It refuses anything that is not a public web address: other protocols, ports, credentials, IP addresses and private names such as `.local`, `.internal` or `localhost`. Typing changes nothing on the page and sends nothing. The request leaves on "Weigh it".
 
-Private names are refused too, so they never reach Microlink: `.local`, `.internal`, `.home.arpa`, `.localdomain`, `.intranet`, `.private`, and public names that point back into a private network, such as `nip.io`. A name is at most 253 characters. Names with accents or in another alphabet are weighed, and shown the way the visitor typed them.
+Private names are refused too, so they never reach Microlink: `.local`, `.internal`, `.home.arpa`, `.localdomain`, `.intranet`, `.private`, and public names that point back into a private network, such as `nip.io`. A name is at most 253 characters. Names with accents or in another alphabet are weighed, and shown the way the visitor typed them. A name that mixes Latin letters with another alphabet inside 1 label, such as a "paypal" with 2 Cyrillic letters, is shown in its `xn--` form, the one sent over the network.
 
 ### What the page tells the visitor
 
@@ -121,7 +123,13 @@ The page never shows a number it did not measure. The figure becomes "No weight"
 | The site refused the test phone | example.com did not open for the test phone. Some sites turn robots away. Send us the address instead. |
 | No answer, a blocker, or the weighing code could not load | The scale did not answer. If a blocker stopped the request, it did its job. |
 
-While it measures, the stage shows the visitor's name alone. The pile, the figures and the label of the site shown before leave in the same instant as the press, so no name ever stands with another site's weight. The name breathes, a volt line runs along its foot and the big figure counts the seconds the visitor has waited. "Weigh it" and the 3 example buttons do nothing until the answer. They say so with `aria-disabled` and are not disabled, because a disabled button drops the keyboard focus to the top of the page. With reduced motion the name stands still and the counter still runs.
+While it measures, the stage shows the visitor's name alone. The pile, the figures and the label of the site shown before leave in the same instant as the press, so no name ever stands with another site's weight. The name breathes, a volt line runs along its foot and the big figure counts the seconds the visitor has waited. "Weigh it" and the 3 example buttons do nothing until the answer. They say so with `aria-disabled` and are not disabled, because a disabled button drops the keyboard focus to the top of the page. With reduced motion the name stands still and the counter still runs. The line "Seconds are the download alone" is hidden while the counter shows the wait and after a failure.
+
+The press scrolls the name into view on a phone, where the field sits under the stage. The answer never scrolls: after a wait of up to 1 minute the visitor may be reading or writing elsewhere. The result and a failure are announced in the page's live region instead.
+
+### Below 1,024 px
+
+The label sticks to the top of the window so that it stays in view with the pile at 200% zoom. A browser scrolls a focused object into the window without accounting for the label, which can then cover it. The page scrolls an object reached with the keyboard out from under the label. It does not scroll for a mouse or a finger.
 
 ## The page's own weight
 

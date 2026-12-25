@@ -135,6 +135,9 @@ function readable(typed: string, name: string) {
     .toLowerCase()
     .replace(/\.$/, "");
   if (!/^[\p{L}\p{M}\p{N}.-]+$/u.test(written)) return name;
+  // Latin letters mixed with another alphabet in 1 label can pass for another name: show what travels.
+  const mixed = (label: string) => /\p{Script=Latin}/u.test(label) && /(?!\p{Script=Latin})\p{L}/u.test(label);
+  if (written.split(".").some(mixed)) return name;
   try {
     return new URL(`https://${written}`).hostname.replace(/\.$/, "") === name ? written : name;
   } catch {

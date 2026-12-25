@@ -96,11 +96,22 @@ const tools: [Kind, RegExp][] = [
 ];
 // A site's own file goes on the pile only under a name that 1 product alone uses.
 const files: [Kind, RegExp][] = [["tin", /\/(otSDKStub|otBannerSdk)\.js(\?|$)/]];
-// What a visitor asked for, even when another company serves it: paying and finding the shop.
+// What a visitor asked for, even when another company serves it: paying, finding the shop
+// and the check that lets a person through a form.
 const needed = on(
   "stripe.com", "stripe.network", "paypal.com", "paypalobjects.com", "adyen.com", "mollie.com", "klarna.com", "klarnacdn.net",
-  "klarnaservices.com", "braintreegateway.com", "braintree-api.com", "maps.googleapis.com", "maps.gstatic.com", "mapbox.com",
-  "openstreetmap.org",
+  "klarnaservices.com", "braintreegateway.com", "braintree-api.com", "checkout.com", "maps.googleapis.com", "maps.gstatic.com",
+  "mapbox.com", "openstreetmap.org", "recaptcha.net", "hcaptcha.com", "challenges.cloudflare.com",
+);
+// reCAPTCHA has no host of its own: it lives under a path at Google.
+const neededFile = /^https:\/\/(www\.)?(google\.com|gstatic\.com)\/recaptcha\//i;
+// Where a site's own pictures and files often live, though the public list calls these
+// hosts "utility". Nobody can tell from outside whose files they are, so they stay with the site.
+const stores = on(
+  "imgix.net", "firebasestorage.googleapis.com", "firebasestorage.app", "storage.googleapis.com", "storage.cloud.google.com",
+  "googleusercontent.com", "fastly.net", "fastlylb.net", "cdn77.org", "akamaized.net", "akamaihd.net", "azureedge.net",
+  "blob.core.windows.net", "digitaloceanspaces.com", "backblazeb2.com", "r2.dev", "b-cdn.net", "kxcdn.com", "amazonaws.com",
+  "cloudfront.net",
 );
 const categories: Record<string, Kind> = {
   "consent-provider": "tin",
@@ -186,10 +197,13 @@ export function weigh(report: Report, own?: string[]): Weighed {
       : (tools.find(([, pattern]) => pattern.test(name)) ?? files.find(([, pattern]) => pattern.test(path(request.url))));
     const lodging = sort(lodgings, entity?.category);
     const kind = sort(categories, entity?.category) ?? (checked ? lodging : undefined);
+    // Unchecked, a file host keeps everything, and a "utility" company keeps what a page is made of.
+    const stored =
+      !checked && (stores.test(name) || (entity?.category === "utility" && (type === "Image" || type === "Stylesheet")));
     if (tool) put(tool[0], bytes, maker);
     else if (type === "Media") put("tape", bytes, mine ? undefined : name);
     else if (type === "Font") fonts.push(request);
-    else if (mine || needed.test(name) || (lodging && !checked)) kept.push(request);
+    else if (mine || needed.test(name) || neededFile.test(request.url) || (lodging && !checked) || stored) kept.push(request);
     else if (kind) put(kind, bytes, maker);
     else if (type === "Image" || type === "Stylesheet") kept.push(request);
     // A company the public list knows, in a category with no thing of its own.

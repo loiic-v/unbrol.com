@@ -132,6 +132,9 @@ test("a name with accents or another alphabet is weighed, and shown the way it w
   });
   // Typed as it travels, it is shown as it travels.
   assert.equal(readAddress("xn--crperie-kya.be").host, "xn--crperie-kya.be");
+  // 2 Cyrillic letters among Latin ones read as another shop: the name is shown as it travels.
+  assert.deepEqual(readAddress("\u0440\u0430ypal.com"), { host: "xn--ypal-43d9g.com", url: "https://xn--ypal-43d9g.com/" });
+  assert.equal(readAddress("caf\u00e9-\u043c\u0438\u0440.be").host.startsWith("xn--"), true);
 });
 
 test("an address a public scale must never be sent is refused", () => {
@@ -327,6 +330,58 @@ test("a live weighing never calls a site's own files brol", async (t) => {
     const result = weigh(report(files, {}, entities));
     assert.deepEqual(result.things, []);
     assert.equal(result.left, result.total);
+  });
+  // The public list files these hosts under "utility". A shop's photos live there.
+  const stores = {
+    imgix: "shop.imgix.net",
+    "Firebase Storage": "firebasestorage.googleapis.com",
+    "Google Cloud Storage": "storage.googleapis.com",
+    Fastly: "shop.global.ssl.fastly.net",
+    CDN77: "1234567890.rsc.cdn77.org",
+    Akamai: "shop.akamaized.net",
+  };
+  for (const [company, name] of Object.entries(stores)) {
+    await t.test(`a photo, a style sheet and a script kept at ${company} stay with the site`, () => {
+      const files = [
+        ...own("shop.be", [["/", 10_000, "Document"]]),
+        { url: `https://${name}/photo.jpg`, transferSize: 500_000, resourceType: "Image", entity: company },
+        { url: `https://${name}/shop.css`, transferSize: 30_000, resourceType: "Stylesheet", entity: company },
+        { url: `https://${name}/shop.js`, transferSize: 80_000, resourceType: "Script", entity: company },
+      ];
+      const result = weigh(report(files, {}, [{ name: "shop.be", isFirstParty: true }, { name: company, category: "utility" }]));
+      assert.deepEqual(result.things, []);
+      assert.equal(result.left, 620_000);
+    });
+  }
+  await t.test("a utility company we cannot place keeps its pictures and styles, and its script is a borrowed tool", () => {
+    const files = [
+      ...own("shop.be", [["/", 10_000, "Document"]]),
+      { url: "https://img.widgets.example/photo.jpg", transferSize: 500_000, resourceType: "Image", entity: "Widgets Ltd" },
+      { url: "https://img.widgets.example/w.css", transferSize: 30_000, resourceType: "Stylesheet", entity: "Widgets Ltd" },
+      { url: "https://img.widgets.example/w.js", transferSize: 80_000, resourceType: "Script", entity: "Widgets Ltd" },
+    ];
+    const entities = [{ name: "shop.be", isFirstParty: true }, { name: "Widgets Ltd", category: "utility" }];
+    assert.deepEqual(pileOf(weigh(report(files, {}, entities))), { hexkey: 80_000 });
+    // With the site's domains listed by hand, a picture host that is not on the list is someone else's.
+    assert.deepEqual(pileOf(weigh(report(files, {}, entities), [])), { hexkey: 610_000 });
+  });
+  await t.test("the check that lets a person through a form stays, the rest of that company does not", () => {
+    const stay = [
+      "https://cdn.checkout.com/js/framesv2.min.js",
+      "https://www.google.com/recaptcha/api.js",
+      "https://www.gstatic.com/recaptcha/releases/abc/recaptcha__en.js",
+      "https://www.recaptcha.net/recaptcha/api.js",
+      "https://js.hcaptcha.com/1/api.js",
+      "https://challenges.cloudflare.com/turnstile/v0/api.js",
+    ];
+    const go = ["https://www.google.com/cse/cse.js", "https://www.gstatic.com/charts/loader.js", "https://recaptcha.example/recaptcha/api.js"];
+    const files = [
+      ...own("shop.be", [["/", 10_000, "Document"]]),
+      ...[...stay, ...go].map((url) => ({ url, transferSize: 20_000, resourceType: "Script", entity: "Helpers" })),
+    ];
+    const result = weigh(report(files, {}, [{ name: "shop.be", isFirstParty: true }, { name: "Helpers", category: "utility" }]));
+    assert.deepEqual(pileOf(result), { hexkey: 60_000 });
+    assert.equal(result.left, 10_000 + 20_000 * stay.length);
   });
 });
 
