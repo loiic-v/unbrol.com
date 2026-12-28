@@ -1,6 +1,9 @@
 ---
 import Icon from "./Icon.astro";
 import { organization } from "../data/content";
+
+// Public by design. Cloudflare's test keys can replace it locally.
+const sitekey = import.meta.env.PUBLIC_TURNSTILE_SITEKEY ?? "0x4AAAAAAHFI9zd-zRgnhZch";
 ---
 
 <footer>
@@ -8,7 +11,7 @@ import { organization } from "../data/content";
     <h2 id="contact-title">
       Send us the <em>messy bit.</em>
     </h2>
-    <form action="/api/submit-form" method="post" aria-label="Contact UNBRØL">
+    <form action="/api/submit-form" method="post" aria-label="Contact UNBRØL" data-sitekey={sitekey}>
       <label>
         Your email
         <input
@@ -38,6 +41,10 @@ import { organization } from "../data/content";
         Leave this field empty
         <input name="company_fax" tabindex="-1" autocomplete="off" />
       </label>
+      <noscript>
+        <p>This form needs JavaScript. You can write to <a href="mailto:hello@unbrol.com">hello@unbrol.com</a>.</p>
+      </noscript>
+      <div class="human" role="group" aria-label="Security check" tabindex="-1"></div>
       <div class="send">
         <button type="submit">
           <span>Send message</span> <Icon name="out" />

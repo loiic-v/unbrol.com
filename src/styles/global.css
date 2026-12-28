@@ -477,8 +477,14 @@ footer {
   opacity: 1;
 }
 .message,
-.send {
+.human,
+.send,
+.invitation noscript {
   grid-column: 1 / -1;
+}
+/* Cloudflare's check takes no room until it asks the visitor something. */
+.human:not([data-asks]) {
+  position: absolute;
 }
 .send {
   display: flex;
@@ -503,11 +509,16 @@ footer {
 .send button:disabled {
   cursor: wait;
 }
+.invitation form p a {
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
 .send p:not(:empty) {
   flex: 1 1 15rem;
 }
+/* Stays in the accessibility tree, so screen readers announce what appears in it. */
 .send p:empty {
-  display: none;
+  position: absolute;
 }
 .credits {
   padding-top: 1vw;

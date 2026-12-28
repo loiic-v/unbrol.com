@@ -5,7 +5,11 @@ workers_dev = false
 preview_urls = false
 
 [secrets]
-required = ["CONTACT_INBOX"]
+required = ["CONTACT_INBOX", "TURNSTILE_SECRET"]
+
+[vars]
+# Hosts whose Turnstile tokens count, with their subdomains, separated by spaces.
+TURNSTILE_HOSTNAMES = "unbrol.com unbrol-com.pages.dev"
 
 [[send_email]]
 name = "MAIL"
