@@ -143,6 +143,15 @@ nav a:hover,
   outline-offset: 4px;
 }
 .contact,
+.credits a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.credits a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
 .back {
   justify-content: space-between;
 }
@@ -491,6 +500,11 @@ footer {
   align-items: center;
   flex-wrap: wrap;
   gap: 1.1rem;
+}
+.invitation .small {
+  grid-column: 1 / -1;
+  font-size: 0.94rem;
+  color: #c4c4c0;
 }
 .send button {
   display: inline-flex;
