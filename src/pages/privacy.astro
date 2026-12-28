@@ -32,6 +32,10 @@ const inbox = "hello@unbrol.com";
           the time you spent on the form. Your IP address is not in that email.
         </p>
         <p>
+          If a link on another site brought you here, the form receives the full address your browser gives for that page.
+          It puts only the domain in the email.
+        </p>
+        <p>
           The form needs an address, a subject and a message. The rest can be missing. You can also skip the form and
           write to <a href={`mailto:${inbox}`}>{inbox}</a>.
         </p>
@@ -59,8 +63,8 @@ const inbox = "hello@unbrol.com";
           says Turnstile does not read what you type in a form.
         </p>
         <p>
-          Our legal basis is our legitimate interest in keeping bots out of the form. If the check refuses you, the form
-          sends us nothing and you can still write to us by email. Cloudflare explains the rest in its
+          Our legal basis is our legitimate interest in keeping bots out of the form. If the check refuses you, we
+          receive no email from the form and you can still write to us directly. Cloudflare explains the rest in its
           <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener">Turnstile privacy terms</a>.
         </p>
       </div>
@@ -88,8 +92,8 @@ const inbox = "hello@unbrol.com";
         <p>Our own code sets no cookies and stores nothing in your browser. Our fonts come from this site. 2 services do leave something:</p>
         <ul>
           <li>
-            GhostlyX’s domain can set 2 Cloudflare cookies. <code>__cf_bm</code> spots bots and lasts 30 minutes.
-            <code>_cfuvid</code> tells apart visitors who share an IP address and goes when you close the browser.
+            GhostlyX’s domain can set 2 Cloudflare cookies. <code>__cf_bm</code> spots bots and expires after 30 minutes without activity.
+            <code>_cfuvid</code> tells apart visitors who share an IP address and is a session cookie.
           </li>
           <li>
             Turnstile keeps an entry named <code>cf.turnstile.u</code> in your browser’s local storage, under Cloudflare’s
@@ -127,9 +131,11 @@ const inbox = "hello@unbrol.com";
       <h2>Your rights</h2>
       <div>
         <p>
-          You can ask us for a copy of your data, or ask us to correct it, delete it or limit how we use it. You can object
-          to any use that rests on our legitimate interest. In some cases you can also get your data in a format that
+          You can ask us for a copy of your data, or ask us to correct it, delete it or limit how we use it. In some cases you can also get your data in a format that
           another service can read. Write to <a href={`mailto:${inbox}`}>{inbox}</a>.
+        </p>
+        <p>
+          <b>You can object</b> at any time to any use that rests on our legitimate interest, at the same address.
         </p>
         <p>
           You can also complain to the Belgian Data Protection Authority. Its complaint page exists
