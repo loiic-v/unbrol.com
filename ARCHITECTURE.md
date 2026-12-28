@@ -22,11 +22,22 @@ The page has a 200 kB budget for a first visit. `npm test` builds the site and f
 
 ## Contact
 
-The header and service links lead to the [contact form](src/components/Footer.astro). Each service suggests a subject. [The browser script](src/scripts/contact.ts) keeps the draft on failure. Without JavaScript, the browser submits the form and receives an HTML response.
+The header and service links lead to the [contact form](src/components/Footer.astro). Each service suggests a subject. [The browser script](src/scripts/contact.ts) keeps the draft on failure. Without JavaScript, the form asks the visitor to write to hello@unbrol.com.
 
-[The Pages function](functions/api/submit-form.ts) checks the request origin and size, then passes it to [a private Worker](contact-worker/index.js) through the `CONTACT` service binding. The Worker limits submissions to 5 per minute per IP, validates the fields and sends to the verified address in `CONTACT_INBOX`. It sets the visitor's address as `Reply-To`. The form reports success only after the email service returns a message ID.
+[The Pages function](functions/api/submit-form.ts) checks the request origin and size, then passes it to [a private Worker](contact-worker/index.js) through the `CONTACT` service binding. The Worker limits submissions to 5 per minute per IP, validates the fields, checks the [Turnstile](https://developers.cloudflare.com/turnstile/) token and sends to the verified address in `CONTACT_INBOX`. It sets the visitor's address as `Reply-To`. The form reports success only after the email service returns a message ID.
 
-The Worker has no public URL. Both preview and production use the same mailbox. Run `npm test` with Node 24 or later to exercise delivery and error handling with a simulated mailbox. The static Astro dev server does not run Pages Functions.
+[turnstile.ts](src/scripts/turnstile.ts) downloads Cloudflare's script when the form first gets focus and runs the check when the visitor sends. The widget appears only if Cloudflare asks for an action. [The Worker's check](contact-worker/turnstile.js) sends nothing for a missing, invalid, expired or used token, for a token from a host outside `TURNSTILE_HOSTNAMES`, or while Turnstile is unreachable. The page then keeps the text and gives hello@unbrol.com. The secret is the Worker secret `TURNSTILE_SECRET`. The widget "unbrol.com contact" covers unbrol.com and the previews on unbrol-com.pages.dev.
+
+[context.js](contact-worker/context.js) ends each email with the country, the network, the page, the external referrer and the time spent on the form. The Pages function takes the first 3 from the request and passes them in `X-Contact-Context`, because the Worker only sees the service call. The other 2 come from the browser. The email never contains the IP address, which serves only as the rate limit key. The network type comes from 2 short lists of ASNs. A network outside them is "unknown".
+
+The Worker has no public URL. Both preview and production use the same mailbox. Run `npm test` with Node 24 or later to exercise delivery and error handling with a simulated mailbox. These tests call Turnstile with [its public test keys](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), so they need a connection. The static Astro dev server does not run Pages Functions.
+
+To try the whole form locally, put `CONTACT_INBOX=recipient@example.org`, `TURNSTILE_SECRET=1x0000000000000000000000000000000AA` and `TURNSTILE_HOSTNAMES=example.com` in `contact-worker/.dev.vars`. Then run these commands in 2 terminals. Emails land in a local file.
+
+```sh
+npx wrangler dev --local --config contact-worker/wrangler.toml --port 8791
+PUBLIC_TURNSTILE_SITEKEY=1x00000000000000000000AA npm run build && npx wrangler pages dev dist
+```
 
 ## Signal
 
@@ -40,7 +51,7 @@ The frame loop stops once the Ø forms, when the scene leaves the viewport or wh
 
 [Cloudflare Pages](https://pages.cloudflare.com/) builds [the repository](https://github.com/loiic-v/unbrol.com) with `npm run build` and serves `dist/`. The `main` branch publishes to [unbrol.com](https://unbrol.com/). Branch previews set `noindex` and omit analytics.
 
-Deploy changes to [the mail Worker](contact-worker/wrangler.toml) separately with `npx wrangler deploy --config contact-worker/wrangler.toml` in the personal account. It uses [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/) on `notify.unbrol.com`. Keep the destination in the Worker secret. After a binding change, run `npx wrangler types --env-interface ContactEnv --include-main-module=false` in `contact-worker/`.
+Deploy changes to [the mail Worker](contact-worker/wrangler.toml) separately with `npx wrangler deploy --config contact-worker/wrangler.toml` in the personal account. When a change touches both sides, publish the page first: the Worker refuses a form without a token. It uses [Cloudflare Email Sending](https://developers.cloudflare.com/email-service/get-started/send-emails/) on `notify.unbrol.com`. Keep the destination and the Turnstile secret in Worker secrets. After a binding change, run `npx wrangler types --env-interface ContactEnv --include-main-module=false` in `contact-worker/`.
 
 To reproduce a branch preview locally, run
 
