@@ -162,7 +162,7 @@ test("does not spend the token on a form with a mistake", async () => {
 
 test("ends the email with its context, escaped and without the IP address", async () => {
   const { calls } = await submit(
-    { seconds: "102", referrer: "https://news.example/a?email=someone@example.org#x" },
+    { seconds: "102", referrer: "https://news.example/visits/192.0.2.1?email=someone@example.org#x" },
     { cf: visitor, referer: "https://unbrol.com/drawer/?ref=1" },
   );
   assert.ok(
@@ -173,11 +173,15 @@ Country: Belgium (BE)
 Network: Hetzner <b>Online</b> – GmbH, AS24940
 Network type: hosting provider
 Sent from page: /drawer/
-Came from: https://news.example/a
+Came from: https://news.example
 Time on the form: 1 min 42 s (reported by the browser, indicative)`),
   );
   assert.ok(calls[0].html.includes("Hetzner &lt;b&gt;Online&lt;/b&gt; – GmbH, AS24940<br>"));
   assert.ok(!JSON.stringify(calls[0]).includes("192.0.2.1"));
+  for (const referrer of ["http://192.0.2.1/", "http://3221225985/", "http://[2001:db8::1]:8080/"]) {
+    const { calls } = await submit({ referrer });
+    assert.match(calls[0].text, /Came from: unknown\n/);
+  }
 });
 
 test("sends a message whose context is missing or odd", async () => {

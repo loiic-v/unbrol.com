@@ -516,8 +516,9 @@ footer {
 .send p:not(:empty) {
   flex: 1 1 15rem;
 }
+/* Stays in the accessibility tree, so screen readers announce what appears in it. */
 .send p:empty {
-  display: none;
+  position: absolute;
 }
 .credits {
   padding-top: 1vw;

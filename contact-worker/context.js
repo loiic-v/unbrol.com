@@ -35,12 +35,12 @@ function network(asn, name) {
   return `${label}\nNetwork type: ${type}`;
 }
 
-/** Another site's address, without the query or fragment, which can hold personal details. */
+/** The site the visitor came from. Its path can hold personal details, and a bare IP address could be theirs. */
 function referrer(/** @type {string | null} */ value) {
   if (!value) return "none given";
   try {
-    const url = new URL(value);
-    return /^https?:$/.test(url.protocol) ? line(url.origin + url.pathname) : "unknown";
+    const { protocol, hostname, origin } = new URL(value);
+    return /^https?:$/.test(protocol) && !/^\[|^[\d.]+$/.test(hostname) ? line(origin) : "unknown";
   } catch {
     return "unknown";
   }

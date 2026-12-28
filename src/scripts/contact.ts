@@ -61,7 +61,7 @@ export function mountContact(form: HTMLFormElement) {
     new FormData(form).forEach((value, key) => data.append(key, String(value)));
     if (opened) data.set("seconds", String(Math.round((Date.now() - opened) / 1000)));
     const from = document.referrer;
-    if (from && !from.startsWith(location.origin)) data.set("referrer", from.slice(0, 500));
+    if (from && !from.startsWith(`${location.origin}/`)) data.set("referrer", from.slice(0, 500));
     let asked = false;
     const fields = [email, subject, message];
     fields.forEach((field) => (field.readOnly = true));
