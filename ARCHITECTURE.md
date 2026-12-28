@@ -39,6 +39,10 @@ npx wrangler dev --local --config contact-worker/wrangler.toml --port 8791
 PUBLIC_TURNSTILE_SITEKEY=1x00000000000000000000AA npm run build && npx wrangler pages dev dist
 ```
 
+## Privacy page
+
+[privacy.astro](src/pages/privacy.astro) says what the site does with visitors' data. Update it in the same change as anything it describes: the fields and context in the email, the rate limit, Turnstile, the analytics script, a new outside service, or the "Email preview" setting of notify.unbrol.com in Cloudflare Email Sending, which keeps a copy of each email for about 7 days.
+
 ## Signal
 
 [Hero.astro](src/components/Hero.astro) uses a 2172 × 724 SVG coordinate system. The background stays still. A clip path isolates the concrete ring and a second copy of its right half hides the strands that pass behind it. Keep the 2 images aligned if you replace them.

@@ -1,0 +1,225 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Navigation from "../components/Navigation.astro";
+import Footer from "../components/Footer.astro";
+
+const inbox = "hello@unbrol.com";
+---
+
+<Layout
+  path="/privacy/"
+  title="Privacy – UNBRØL"
+  description="What unbrol.com does with your data: the contact form, the check against bots, the visit counter, who receives what and how to object."
+  scenery={false}
+>
+  <Navigation home="/" contact="#contact" />
+  <main id="content">
+    <article class="privacy">
+      <div class="opening">
+        <h1>What we do with your data</h1>
+        <p>
+          UNBRØL, an independent web studio in Brussels, is responsible for the data on this page. Questions go to
+          <a href={`mailto:${inbox}`}>{inbox}</a>.
+        </p>
+        <p class="date">Updated on <time datetime="2026-12-28">28 December 2026</time></p>
+      </div>
+
+      <h2>When you write to us</h2>
+      <div>
+        <p>
+          The form emails us your address, your subject and your message. It adds your country, the name, number and
+          likely type of your internet network, the page you wrote from, the site that sent you here and
+          the time you spent on the form. Your IP address is not in that email.
+        </p>
+        <p>
+          If a link on another site brought you here, the form may also receive the address of that page. The email names
+          the site, not the page.
+        </p>
+        <p>
+          The form needs an address, a subject and a message. The rest can be missing. You can also skip the form and
+          write to <a href={`mailto:${inbox}`}>{inbox}</a>.
+        </p>
+        <p>
+          We use all this to answer you and to recognise abuse. Our legal basis is our legitimate interest in doing
+          both. If you ask us for work, it is also the steps you want us to take before a contract.
+        </p>
+        <p>We keep messages for 12 months after our last exchange, then delete them.</p>
+      </div>
+
+      <h2>Your IP address</h2>
+      <div>
+        <p>
+          Cloudflare hosts this site, so it receives your IP address with every page you open. The form uses the address
+          to refuse more than about 5 messages a minute from the same place. Our code does not store it.
+        </p>
+      </div>
+
+      <h2>The check against bots</h2>
+      <div>
+        <p>
+          The form uses Cloudflare Turnstile. It loads when you enter the form and runs when you send. It
+          reads technical signals such as your IP address, your browser’s name and version and the way your browser opens a
+          secure connection. Cloudflare says it uses them only to detect and block bots, and to get better at it. It also
+          says Turnstile does not read what you type in a form.
+        </p>
+        <p>
+          Our legal basis is our legitimate interest in keeping bots out of the form. If the check refuses you, we
+          receive no email from the form and you can still write to us directly. Cloudflare explains the rest in its
+          <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener">Turnstile privacy terms</a>.
+        </p>
+      </div>
+
+      <h2>Counting visits</h2>
+      <div>
+        <p>
+          GhostlyX, a British service, counts visits for us. It receives your IP address, the page, the site you came
+          from, any campaign tags in the link and the time you spend here. It works out your browser, your system, your
+          type of device and your approximate location, down to the city.
+        </p>
+        <p>
+          GhostlyX says it never stores the IP address, and that it recognises a visit with a code made from it and your
+          browser’s details, which expires after 24 hours. It keeps the statistics in London for 12 to 60 months. Its
+          <a href="https://ghostlyx.com/privacy" rel="noopener">privacy page</a> says more.
+        </p>
+        <p>
+          Our legal basis is our legitimate interest in knowing which pages people read. If your browser sends Do Not
+          Track or Global Privacy Control, the script still loads but counts nothing.
+        </p>
+      </div>
+
+      <h2>Cookies and storage</h2>
+      <div>
+        <p>Our own code sets no cookies and stores nothing in your browser. Our fonts come from this site. 2 services do leave something:</p>
+        <ul>
+          <li>
+            GhostlyX’s domain can set 2 Cloudflare cookies. <code>__cf_bm</code> spots bots and expires after 30 minutes without activity.
+            <code>_cfuvid</code> tells apart visitors who share an IP address and is a session cookie.
+          </li>
+          <li>
+            Turnstile keeps an entry named <code>cf.turnstile.u</code> in your browser’s local storage, under Cloudflare’s
+            domain, once you send the form.
+          </li>
+        </ul>
+      </div>
+
+      <h2>Who receives your data</h2>
+      <div>
+        <ul>
+          <li>
+            <b>Cloudflare</b> hosts the site, runs the form and carries our email. It keeps a copy of each email from the
+            form for about 7 days, and its sender, recipient and subject for 31 days.
+          </li>
+          <li><b>Google</b> holds our inbox, in Gmail.</li>
+          <li><b>Varsuite Media Group</b>, in the United Kingdom, runs GhostlyX.</li>
+          <li>
+            <b>Microlink</b> receives something only if you weigh a site in <a href="/drawer/">the brol drawer</a>. That page
+            says what.
+          </li>
+        </ul>
+        <p>
+          Cloudflare stores data mostly in the United States and the European Economic Area. Google has servers around the
+          world. Both take part in the EU–US Data Privacy Framework and also use the European Commission’s standard
+          contractual clauses. Details are on <a href="https://www.cloudflare.com/privacypolicy/" rel="noopener">Cloudflare’s</a>
+          and <a href="https://policies.google.com/privacy/frameworks" rel="noopener">Google’s</a> pages. The Commission
+          <a
+            href="https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en"
+            rel="noopener">recognises the United Kingdom</a
+          > as offering adequate protection.
+        </p>
+      </div>
+
+      <h2>Your rights</h2>
+      <div>
+        <p>
+          You can ask us for a copy of your data, or ask us to correct it, delete it or limit how we use it. In some cases you can also get your data in a format that
+          another service can read. Write to <a href={`mailto:${inbox}`}>{inbox}</a>.
+        </p>
+        <p>
+          <b>You can object</b> at any time to any use that rests on our legitimate interest, at the same address.
+        </p>
+        <p>
+          You can also complain to the Belgian Data Protection Authority. Its complaint page exists
+          <a href="https://www.autoriteprotectiondonnees.be/citoyen/agir/introduire-une-plainte" rel="noopener" hreflang="fr"
+            >in French</a
+          > and <a
+            href="https://www.gegevensbeschermingsautoriteit.be/burger/acties/klacht-indienen"
+            rel="noopener"
+            hreflang="nl">in Dutch</a
+          >.
+        </p>
+      </div>
+    </article>
+    <Footer />
+  </main>
+</Layout>
+
+<style>
+  .privacy {
+    display: grid;
+    grid-template-columns: 26% minmax(0, 1fr);
+    align-items: baseline;
+    row-gap: clamp(2rem, 3.6vw, 4.5rem);
+    padding-block: clamp(1.5rem, 3.4vw, 4rem) 5.7vw;
+  }
+  .opening {
+    grid-column: 1 / -1;
+  }
+  h1 {
+    margin: 0 0 0.35em;
+    max-width: 12em;
+    font: clamp(2.45rem, 5.85vw, 9.5rem)/0.99 var(--book);
+    letter-spacing: -0.055em;
+    text-wrap: balance;
+  }
+  .opening p {
+    max-width: 29em;
+    font: clamp(1.36rem, 1.85vw, 3rem)/1.25 var(--book);
+    letter-spacing: -0.016em;
+    text-wrap: pretty;
+  }
+  .opening .date {
+    margin-top: 0.9rem;
+    font: 1rem/1.4 "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: 0;
+  }
+  h2 {
+    padding-right: 1rem;
+    font:
+      500 clamp(1.05rem, 1.4vw, 2rem)/1.2 "Helvetica Neue",
+      Arial,
+      sans-serif;
+    letter-spacing: -0.03em;
+  }
+  .privacy > div:not(.opening) {
+    display: grid;
+    gap: 0.9em;
+    max-width: 38em;
+    font-size: clamp(1.06rem, 1.25vw, 1.5rem);
+    line-height: 1.5;
+    text-wrap: pretty;
+    overflow-wrap: break-word;
+  }
+  ul {
+    display: grid;
+    gap: 0.6em;
+    margin: 0;
+    padding-left: 1.1em;
+  }
+  code {
+    font-size: 0.92em;
+  }
+  .privacy a {
+    text-decoration: underline;
+    text-underline-offset: 0.14em;
+  }
+  @media (max-width: 53rem) {
+    .privacy {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 0;
+    }
+    h2 {
+      margin: 2.2rem 0 0.7rem;
+      font-size: 1.36rem;
+    }
+  }
+</style>
